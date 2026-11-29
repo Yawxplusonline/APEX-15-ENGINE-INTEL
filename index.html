@@ -186,6 +186,9 @@
           <span id="hist-stats-badge" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-bold text-emerald-300">
             0W - 0L · Win Rate: 0.0% · Net: 0u
           </span>
+          <button id="sync-results-btn" onclick="syncOfficialResults(true)" class="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1.5 font-semibold text-cyan-300 hover:bg-cyan-500/20">
+            Sync Official Results
+          </button>
           <select id="history-filter" onchange="renderHistoryLedger()" class="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none">
             <option value="ALL">All Entries</option>
             <option value="PENDING">PENDING (Unplayed)</option>
@@ -197,6 +200,7 @@
           </button>
         </div>
       </div>
+      <p id="history-sync-status" class="mt-2 text-[11px] text-slate-500">Official result sync starts automatically.</p>
 
       <!-- Manual History Entry Form -->
       <form onsubmit="addManualHistoryEntry(event)" class="mt-4 grid grid-cols-1 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:grid-cols-6">
@@ -312,6 +316,7 @@
   <script>
     const HISTORY_STORAGE_KEY = 'apex_15engine_history_v4';
     const DENMARK_FIRST_DIVISION_ID = 'denmark2';
+    const ESPN_SCOREBOARD_DATE = '20261129';
 
     function isOver15Market(market) {
       return market === 'Over 1.5 Goals' || market === 'Over 1.5' || market === 'O15';
@@ -1263,12 +1268,13 @@
     }
 
     function loadSavedHistory() {
+      let savedHistory = [];
       try {
         const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.filter((item) =>
+            savedHistory = parsed.filter((item) =>
               item.outcome !== 'PENDING' ||
               !isOver15Market(item.market) ||
               isDenmarkFirstDivision({ leagueName: item.leagueName })
@@ -1277,8 +1283,7 @@
         }
       } catch (e) {}
 
-      // Auto-place all qualified unplayed games as PENDING (never fake-settled WON/LOST before kickoff)
-      return MATCHES_DATA.filter((m) => computeEvAndTier(m).tier !== 'FILTERED').map((m) => ({
+      const currentTips = MATCHES_DATA.filter((m) => computeEvAndTier(m).tier !== 'FILTERED').map((m) => ({
         id: 'hist-' + m.id,
         match: `${m.home} vs ${m.away}`,
         leagueName: m.leagueName,
@@ -1289,12 +1294,142 @@
         score: 'Not Played Yet',
         stake: 100,
       }));
+      const savedIds = new Set(savedHistory.map((item) => item.id));
+      return [...savedHistory, ...currentTips.filter((item) => !savedIds.has(item.id))];
     }
 
     function saveHistory(list) {
       try {
         localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
       } catch (e) {}
+    }
+
+    function getEspnLeagueCode(match) {
+      if (match.league === 'argentina') return 'arg.1';
+      if (match.league === 'southafrica') return 'rsa.1';
+      if (match.league === 'denmark2') return 'den.2';
+      if (match.leagueName.includes('Premier League (Verified')) return 'eng.1';
+      if (match.leagueName.includes('Serie A')) return 'ita.1';
+      if (match.leagueName.includes('La Liga')) return 'esp.1';
+      if (match.leagueName.includes('Ligue 1')) return 'fra.1';
+      if (match.leagueName.includes('Primeira Liga')) return 'por.1';
+      return null;
+    }
+
+    function normalizeResultTeamName(name) {
+      const aliases = {
+        'Gimnasia y Esgrima La Plata': 'Gimnasia La Plata',
+        'FC Fredericia': 'Fredericia',
+        'Siwelele FC': 'Siwelele',
+        'Atlético Madrid': 'Atletico Madrid',
+      };
+      return (aliases[name] || String(name || ''))
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\b(fc|cf|sc|ac|as|cd|club)\b/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function getVerifiedScoreboardResult(match, events) {
+      const normalizedHome = normalizeResultTeamName(match.home);
+      const normalizedAway = normalizeResultTeamName(match.away);
+      const event = events.find((item) => {
+        if (!String(item.date || '').startsWith('2026-11-29')) return false;
+        const competition = item.competitions?.[0];
+        const status = competition?.status?.type;
+        if (!status?.completed || status.state !== 'post') return false;
+        if (/abandon|cancel|postpon/i.test(`${status.name} ${status.description} ${status.detail}`)) return false;
+
+        const home = competition.competitors?.find((team) => team.homeAway === 'home');
+        const away = competition.competitors?.find((team) => team.homeAway === 'away');
+        const homeNames = [home?.team?.displayName, home?.team?.shortDisplayName, home?.team?.name];
+        const awayNames = [away?.team?.displayName, away?.team?.shortDisplayName, away?.team?.name];
+        return homeNames.some((name) => normalizeResultTeamName(name) === normalizedHome) &&
+          awayNames.some((name) => normalizeResultTeamName(name) === normalizedAway);
+      });
+
+      if (!event) return null;
+      const competitors = event.competitions[0].competitors;
+      const home = competitors.find((team) => team.homeAway === 'home');
+      const away = competitors.find((team) => team.homeAway === 'away');
+      const homeGoals = Number(home?.score);
+      const awayGoals = Number(away?.score);
+      if (!Number.isInteger(homeGoals) || !Number.isInteger(awayGoals)) return null;
+      return { homeGoals, awayGoals };
+    }
+
+    async function syncOfficialResults(showFeedback) {
+      const button = document.getElementById('sync-results-btn');
+      const status = document.getElementById('history-sync-status');
+      if (button?.disabled) return;
+      if (button) button.disabled = true;
+      if (status) status.textContent = 'Checking official full-time scoreboards…';
+
+      try {
+        const pendingMatches = MATCHES_DATA.filter((match) =>
+          appState.history.some((item) => item.id === `hist-${match.id}` && item.outcome === 'PENDING')
+        );
+        const leagueCodes = [...new Set(pendingMatches.map(getEspnLeagueCode).filter(Boolean))];
+        const scoreboardResults = await Promise.all(leagueCodes.map(async (code) => {
+          try {
+            const response = await fetch(
+              `https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${ESPN_SCOREBOARD_DATE}`,
+              { cache: 'no-store' }
+            );
+            if (!response.ok) throw new Error(`${code} scoreboard returned HTTP ${response.status}`);
+            const data = await response.json();
+            return { code, events: data.events || [] };
+          } catch (error) {
+            console.warn(`Could not sync ${code} results:`, error);
+            return { code, error };
+          }
+        }));
+        const resultsByLeague = new Map(scoreboardResults.map((result) => [result.code, result]));
+        let settledCount = 0;
+
+        pendingMatches.forEach((match) => {
+          const code = getEspnLeagueCode(match);
+          const scoreboard = code ? resultsByLeague.get(code) : null;
+          if (!scoreboard || scoreboard.error) return;
+          const result = getVerifiedScoreboardResult(match, scoreboard.events);
+          if (!result) return;
+
+          const historyItem = appState.history.find((item) =>
+            item.id === `hist-${match.id}` && item.outcome === 'PENDING'
+          );
+          if (!historyItem) return;
+
+          const totalGoals = result.homeGoals + result.awayGoals;
+          const won = isOver15Market(match.market)
+            ? totalGoals >= 2
+            : match.market === '1X'
+              ? result.homeGoals >= result.awayGoals
+              : result.awayGoals >= result.homeGoals;
+          historyItem.outcome = won ? 'WON' : 'LOST';
+          historyItem.score = `FT ${result.homeGoals}-${result.awayGoals} · ESPN verified`;
+          historyItem.resultSource = `ESPN ${code}`;
+          settledCount += 1;
+        });
+
+        if (settledCount > 0) saveHistory(appState.history);
+        renderHistoryLedger();
+        const pendingCount = appState.history.filter((item) => item.outcome === 'PENDING').length;
+        const failedCodes = scoreboardResults.filter((result) => result.error).map((result) => result.code);
+        const unsupportedCount = pendingMatches.filter((match) => !getEspnLeagueCode(match)).length;
+        const stamp = new Date().toISOString().slice(11, 19) + ' GMT';
+        const unavailableNote = failedCodes.length ? ` · unavailable: ${failedCodes.join(', ')}` : '';
+        const unsupportedNote = unsupportedCount ? ` · ${unsupportedCount} league(s) not covered by ESPN` : '';
+        if (status) {
+          status.textContent = `Last checked ${stamp}: ${settledCount} newly settled · ${pendingCount} still pending (no verified FT result yet)${unavailableNote}${unsupportedNote}.`;
+        }
+        if (showFeedback && settledCount > 0) showToast(`${settledCount} fixture(s) settled from verified ESPN full-time results.`);
+      } catch (error) {
+        console.error('Official result sync failed:', error);
+        if (status) status.textContent = `Official result sync failed: ${error.message || 'unknown error'}. Use Sync Official Results to retry.`;
+      } finally {
+        if (button) button.disabled = false;
+      }
     }
 
     const appState = {
@@ -1880,6 +2015,8 @@
       renderMatchesFeed();
       renderHistoryLedger();
       crossCheckVerifiedSerieAFixture();
+      syncOfficialResults(false);
+      window.setInterval(() => syncOfficialResults(false), 90000);
     };
   </script>
 </body>
