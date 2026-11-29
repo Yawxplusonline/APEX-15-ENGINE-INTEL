@@ -140,6 +140,46 @@
       </div>
     </section>
 
+    <section class="glass-panel rounded-2xl border border-amber-500/25 p-4 sm:p-5" aria-labelledby="market-risk-radar-title">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 id="market-risk-radar-title" class="text-sm font-extrabold uppercase tracking-wide text-amber-300">Selected-Day Market Risk Radar</h2>
+          <p class="mt-1 text-xs text-slate-400">Lists flagged fixtures from the selected day with the model market and qualification status. A warning is not a prediction or a verified result.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="market-risk-radar-count" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-amber-200">0 flagged fixtures</span>
+          <select id="market-risk-radar-filter" onchange="renderMarketRiskRadar()" aria-label="Filter market risk warnings" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none">
+            <option value="ALL">All market warnings</option>
+            <option value="OVERROUND">Overround &gt;108%</option>
+            <option value="DRIFT">RLM / odds drift</option>
+            <option value="SHORT">Odds &lt;1.16</option>
+            <option value="VARIANCE">Value / variance flags</option>
+          </select>
+        </div>
+      </div>
+      <div id="market-risk-radar" class="mt-3 space-y-2"></div>
+    </section>
+
+    <section class="glass-panel rounded-2xl border border-sky-500/25 p-4 sm:p-5" aria-labelledby="odds-margin-title">
+      <div class="flex flex-col gap-1">
+        <h2 id="odds-margin-title" class="text-sm font-extrabold uppercase tracking-wide text-sky-300">1X2 Odds Margin Calculator</h2>
+        <p class="text-xs text-slate-400">Enter decimal home, draw, and away odds to calculate implied probabilities and overround. This calculator does not generate a match tip or confirm RLM.</p>
+      </div>
+      <form onsubmit="calculateOddsMargin(event)" class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="text-[11px] font-semibold text-slate-400">Home (1)
+          <input id="margin-odds-home" type="number" min="1.01" step="0.01" required class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+        </label>
+        <label class="text-[11px] font-semibold text-slate-400">Draw (X)
+          <input id="margin-odds-draw" type="number" min="1.01" step="0.01" required class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+        </label>
+        <label class="text-[11px] font-semibold text-slate-400">Away (2)
+          <input id="margin-odds-away" type="number" min="1.01" step="0.01" required class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+        </label>
+        <button type="submit" class="self-end rounded-xl bg-sky-500 px-3 py-2 text-xs font-extrabold text-slate-950 transition hover:bg-sky-400">Calculate margin</button>
+      </form>
+      <div id="odds-margin-result" class="mt-3 rounded-xl border border-slate-800 bg-slate-950/75 p-3 text-xs text-slate-400" aria-live="polite">Enter three valid decimal odds to calculate the market margin.</div>
+    </section>
+
     <section class="glass-panel rounded-2xl border border-emerald-500/25 p-4 sm:p-5" aria-labelledby="syndicate-architecture-title">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -1327,6 +1367,97 @@
       return warnings;
     }
 
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[character]));
+    }
+
+    function renderMarketRiskRadar() {
+      const container = document.getElementById('market-risk-radar');
+      const count = document.getElementById('market-risk-radar-count');
+      if (!container) return;
+
+      const filter = document.getElementById('market-risk-radar-filter')?.value || 'ALL';
+      const flagged = getDayMatches()
+        .map((match) => ({ match, warnings: getMarketRiskWarnings(match) }))
+        .filter((entry) => entry.warnings.length > 0);
+      const visible = flagged.filter(({ warnings }) => {
+        if (filter === 'OVERROUND') return warnings.includes('Overround >108%');
+        if (filter === 'DRIFT') return warnings.some((warning) => warning.startsWith('RLM') || warning.startsWith('Odds drift'));
+        if (filter === 'SHORT') return warnings.includes('Odds <1.16');
+        if (filter === 'VARIANCE') return warnings.some((warning) => warning.includes('Value') || warning.includes('Variance'));
+        return true;
+      });
+
+      if (count) {
+        count.textContent = filter === 'ALL'
+          ? `${visible.length} flagged ${visible.length === 1 ? 'fixture' : 'fixtures'}`
+          : `${visible.length} of ${flagged.length} flagged ${flagged.length === 1 ? 'fixture' : 'fixtures'}`;
+      }
+
+      if (visible.length === 0) {
+        container.innerHTML = `<p class="rounded-xl border border-slate-800 bg-slate-950/75 p-3 text-xs text-slate-400">${flagged.length ? 'No selected-day fixtures match this warning filter.' : 'No market warnings are flagged for the selected day.'}</p>`;
+        return;
+      }
+
+      container.innerHTML = visible
+        .sort((a, b) => a.match.kickoffGmt.localeCompare(b.match.kickoffGmt))
+        .map(({ match, warnings }) => {
+          const evaluation = computeEvAndTier(match);
+          const isQualified = evaluation.tier !== 'FILTERED';
+          const statusClass = evaluation.tier === 'RISK PICK'
+            ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+            : isQualified
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+              : 'border-slate-700 bg-slate-900 text-slate-300';
+          const qualification = isQualified
+            ? evaluation.tier
+            : 'Flagged · below normal pick thresholds';
+          return `
+            <article class="flex flex-col justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/75 px-3.5 py-3 sm:flex-row sm:items-center">
+              <div>
+                <p class="text-xs font-extrabold text-white">${escapeHtml(match.home)} vs ${escapeHtml(match.away)}</p>
+                <p class="mt-0.5 text-[11px] text-slate-400">${escapeHtml(match.leagueName)} · ${escapeHtml(formatFixtureCardDate(match.fixtureDate))} · ${escapeHtml(match.kickoffGmt)}</p>
+                <p class="mt-1 text-[11px] font-semibold text-amber-300">${warnings.map(escapeHtml).join(' · ')}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold text-slate-200">Model market: ${escapeHtml(match.market)} @ ${Number(match.odds).toFixed(2)}</span>
+                <span class="rounded-lg border px-2.5 py-1 text-[10px] font-extrabold ${statusClass}">${escapeHtml(qualification)}</span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function calculateOddsMargin(event) {
+      event.preventDefault();
+      const result = document.getElementById('odds-margin-result');
+      if (!result) return;
+
+      const odds = ['margin-odds-home', 'margin-odds-draw', 'margin-odds-away']
+        .map((id) => Number(document.getElementById(id)?.value));
+      if (odds.some((price) => !Number.isFinite(price) || price <= 1)) {
+        result.textContent = 'Enter valid decimal odds greater than 1.00 for all three outcomes.';
+        return;
+      }
+
+      const probabilities = computeVigFree(odds[0], odds[1], odds[2]);
+      const overround = 100 + Number(probabilities.margin);
+      const warning = overround > 108;
+      result.innerHTML = `
+        <p class="font-bold text-white">Overround ${overround.toFixed(2)}% · bookmaker margin ${Number(probabilities.margin).toFixed(2)}%</p>
+        <p class="mt-1 text-slate-300">Vig-free 1X2: Home ${probabilities.p1}% · Draw ${probabilities.pX}% · Away ${probabilities.p2}%</p>
+        <p class="mt-1 font-semibold ${warning ? 'text-amber-300' : 'text-emerald-300'}">${warning ? 'Warning: overround exceeds 108%; this does not change fixture qualification.' : 'Overround is not above the 108% warning threshold.'}</p>
+        <p class="mt-1 text-[11px] text-slate-500">Price movement alone cannot confirm reverse line movement or predict a result.</p>
+      `;
+    }
+
     function computeEvAndTier(m) {
       const evPct = (m.modelProb * m.odds - 1) * 100;
       let tier = 'FILTERED';
@@ -1774,6 +1905,7 @@
       document.getElementById('kpi-top-picks').textContent = top;
       document.getElementById('kpi-leans').textContent = lean;
       document.getElementById('kpi-filtered').textContent = playedWithResults;
+      renderMarketRiskRadar();
     }
 
     function renderTargetsBoard() {
