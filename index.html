@@ -52,21 +52,24 @@
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg">APEX 15-ENGINE INTEL</h1>
             <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-              ALL LEAGUES · DAILY SLATE
+              ESPN + FOTMOB AUTO-SYNC · ACTIVE
             </span>
           </div>
           <p class="text-xs text-slate-400">
-            <span id="today-date-label"></span> · 15-Engine Consensus (<span class="text-emerald-400 font-semibold">1X</span> · <span class="text-sky-400 font-semibold">X2</span> · <span class="text-amber-300 font-semibold">Over 1.5 — Denmark 1st Division only</span>) + Vig-Free +EV Gate
+            <span id="active-date-label">Active Date:</span> <span id="today-date-label"></span> · Live Clock: <span id="live-gmt-clock" class="font-bold text-emerald-300">--:--:-- GMT</span> · Verified scores only
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="sync-live-btn" onclick="syncVerifiedResults(true)" class="rounded-xl border border-sky-500/40 bg-sky-500/15 px-3.5 py-2 text-xs font-bold text-sky-300 transition hover:bg-sky-500/25">
+          ↻ Sync Live Scores Now
+        </button>
         <button onclick="openScannerModal()" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:text-white">
           + Custom 15-Engine Scan
         </button>
-        <button onclick="resetAllFilters()" class="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
-          Show All Selected-Day Games
+        <button onclick="showLiveUpcoming()" class="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+          Show Live &amp; Upcoming
         </button>
       </div>
     </div>
@@ -79,7 +82,6 @@
         <p id="daily-fixture-summary" class="mt-0.5 text-xs text-slate-400">Browse fixtures day by day; today only live and upcoming games are shown.</p>
       </div>
       <div class="flex items-center gap-2">
-        <span id="live-gmt-clock" class="hidden text-xs font-bold text-emerald-300 sm:inline">--:--:-- GMT</span>
         <button onclick="shiftSelectedDate(-1)" aria-label="Previous day" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-slate-200 hover:border-emerald-500/50">←</button>
         <input id="fixture-date-picker" type="date" onchange="onSelectedDateChange(this.value)" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-white focus:border-emerald-400 focus:outline-none" />
         <button onclick="shiftSelectedDate(1)" aria-label="Next day" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-slate-200 hover:border-emerald-500/50">→</button>
@@ -89,24 +91,24 @@
     <!-- KPI Summary Strip -->
     <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <div class="glass-panel rounded-2xl p-4">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Selected Day's Fixtures</p>
+        <p id="kpi-total-label" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live &amp; Upcoming</p>
         <p id="kpi-total-slate" class="mt-1 text-2xl font-black text-white">20</p>
-        <p class="mt-0.5 text-xs text-slate-400">All Leagues Scanned</p>
+        <p id="kpi-total-description" class="mt-0.5 text-xs text-slate-400">Active Slate Remaining</p>
       </div>
       <div class="glass-panel rounded-2xl p-4">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">TOP PICKS (13–15/15)</p>
+        <p id="kpi-top-label" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Upcoming TOP PICKS</p>
         <p id="kpi-top-picks" class="mt-1 text-2xl font-black text-emerald-300">10</p>
         <p class="mt-0.5 text-xs text-slate-400">Conf ≥ 76% · EV ≥ +2.5%</p>
       </div>
       <div class="glass-panel rounded-2xl p-4">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">QUALIFIED LEANS (11–12/15)</p>
+        <p id="kpi-lean-label" class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Upcoming LEANS</p>
         <p id="kpi-leans" class="mt-1 text-2xl font-black text-sky-300">6</p>
         <p class="mt-0.5 text-xs text-slate-400">Conf ≥ 72% · EV ≥ +0.0%</p>
       </div>
       <div class="glass-panel rounded-2xl p-4">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Trap / Tight Filtered</p>
+        <p id="kpi-results-label" class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Played With Results</p>
         <p id="kpi-filtered" class="mt-1 text-2xl font-black text-amber-300">4</p>
-        <p class="mt-0.5 text-xs text-slate-400">Vig &amp; Trap Shield Active</p>
+        <p id="kpi-results-description" class="mt-0.5 text-xs text-slate-400">Auto-Moved Finished Games</p>
       </div>
     </section>
 
@@ -125,21 +127,21 @@
         </span>
       </div>
       <div class="mt-4 grid grid-cols-2 gap-2 text-[11px] sm:grid-cols-3 lg:grid-cols-5">
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-emerald-300">E1 · Opta Form &amp; Performance</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-emerald-300">E2 · Run-In Difficulty &amp; Schedule</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-emerald-300">E3 · Venue-Weighted PPG</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-emerald-300">E4 · Vig-Free &amp; Trap Shield</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-emerald-300">E5 · Dropping Odds &amp; Sharp Flow</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-sky-300">E6 · Goal Expectancy Profile</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-sky-300">E7 · Standings &amp; Points Gap</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-sky-300">E8 · Venue Advantage &amp; Splits</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-sky-300">E9 · Draw &amp; Knockout Rules</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-sky-300">E10 · Title / Qualification Race</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-amber-300">E11 · Star Player &amp; Lineup Status</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-amber-300">E12 · Missing Starting XI</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-amber-300">E13 · Cards &amp; Referee Profile</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-amber-300">E14 · Coaches &amp; Tactics</div>
-        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5 font-bold text-amber-300">E15 · Head-to-Head History</div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-emerald-300">E1 · Opta Form &amp; Performance</p><p class="mt-0.5 text-slate-400">Model probability and 15-engine confidence.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-emerald-300">E2 · Run-In Difficulty &amp; Schedule</p><p class="mt-0.5 text-slate-400">Run-in verdict and schedule context.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-emerald-300">E3 · Venue-Weighted PPG</p><p class="mt-0.5 text-slate-400">Home and away points-per-game comparison.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-emerald-300">E4 · Vig-Free &amp; Trap Shield</p><p class="mt-0.5 text-slate-400">Fair 1X2 probabilities and trap filters.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-emerald-300">E5 · Dropping Odds &amp; Sharp Flow</p><p class="mt-0.5 text-slate-400">Opening-to-live price movement and value checks.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-sky-300">E6 · Goal Expectancy Profile</p><p class="mt-0.5 text-slate-400">Average Over 2.5 goal profile.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-sky-300">E7 · Standings &amp; Points Gap</p><p class="mt-0.5 text-slate-400">League positions, points gap, or group context.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-sky-300">E8 · Venue Advantage &amp; Splits</p><p class="mt-0.5 text-slate-400">Home advantage and venue-specific performance.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-sky-300">E9 · Draw &amp; Knockout Rules</p><p class="mt-0.5 text-slate-400">Draw protection and knockout match rules.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-sky-300">E10 · Title / Qualification Race</p><p class="mt-0.5 text-slate-400">Title, qualification, and relegation stakes.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-amber-300">E11 · Star Player &amp; Lineup Status</p><p class="mt-0.5 text-slate-400">Key players and lineup availability.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-amber-300">E12 · Missing Starting XI</p><p class="mt-0.5 text-slate-400">Reported absences and squad availability.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-amber-300">E13 · Cards &amp; Referee Profile</p><p class="mt-0.5 text-slate-400">Discipline trends and referee statistics.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-amber-300">E14 · Coaches &amp; Tactics</p><p class="mt-0.5 text-slate-400">Coaching styles and tactical matchups.</p></div>
+        <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-2.5"><p class="font-extrabold text-amber-300">E15 · Head-to-Head History</p><p class="mt-0.5 text-slate-400">Recent meetings and matchup context.</p></div>
       </div>
     </section>
 
@@ -349,6 +351,10 @@
     const HISTORY_STORAGE_KEY = 'apex_15engine_history_v4';
     const DENMARK_FIRST_DIVISION_ID = 'denmark2';
     const MATCH_FIXTURE_DATE = '2026-11-29';
+    const MATCH_FIXTURE_DATE_OVERRIDES = {
+      'ver-2': '2026-11-08',
+      'ver-5': '2026-11-28',
+    };
 
     function isOver15Market(market) {
       return market === 'Over 1.5 Goals' || market === 'Over 1.5' || market === 'O15';
@@ -1028,23 +1034,23 @@
         league: 'verified',
         leagueName: 'La Liga (Verified Target)',
         stageLabel: 'Regular Season — Draws Stand',
-        home: 'Barcelona',
-        away: 'Atlético Madrid',
+        home: 'Atlético Madrid',
+        away: 'Barcelona',
         kickoffGmt: '20:00 GMT',
         status: 'TODAY · UPCOMING',
         score: '0 - 0',
-        market: '1X',
+        market: 'X2',
         odds: 1.26,
         openOdds: 1.36,
-        odds1X2: { o1: 1.82, oX: 3.65, o2: 4.20 },
+        odds1X2: { o1: 4.20, oX: 3.65, o2: 1.82 },
         modelProb: 0.83,
         confidence: 83,
-        votesHome: 13,
-        votesAway: 2,
+        votesHome: 2,
+        votesAway: 13,
         avgO25: 0.59,
-        runInVerdict: 'GAIN_BLUE (Barcelona home dominance)',
-        ppgHome: 2.50,
-        ppgAway: 1.85,
+        runInVerdict: 'GAIN_BLUE (Barcelona away + draw protection)',
+        ppgHome: 1.85,
+        ppgAway: 2.50,
         impliedDropPct: 3.9,
         valueTight: false,
         trapFlag: false,
@@ -1052,17 +1058,17 @@
           pointsGap: 'Top-3 La Liga clash',
           gapAheadBelow: 'Title-race separation',
           nextOpponent: 'Weekend La Liga slate',
-          venueEdge: 'Strong home scoring rate',
-          drawNeutral: '1X protects against Atlético low-block draw',
+          venueEdge: 'Barcelona away quality and scoring profile',
+          drawNeutral: 'X2 covers a Barcelona win or draw',
           titleRace: 'La Liga title race',
           starPlayer: 'Barcelona front three fit',
           missingXI: 'Balanced squad availability',
           yellowCards: 'High-tempo clash',
           referee: 'La Liga ref (4.2 yellows/game)',
           importance: 'High — top-of-table points',
-          winImpact: 'Home unbeaten protection',
+          winImpact: 'X2 protects Barcelona win or draw',
           relegation: 'N/A',
-          coaches: '4-3-3 high line vs 5-3-2 counter',
+          coaches: 'Atlético 5-3-2 counter vs Barcelona 4-3-3',
           h2h: 'Barcelona strong recent H2H record vs Atlético',
         },
       },
@@ -1073,7 +1079,7 @@
         stageLabel: 'Regular Season — Draws Stand',
         home: 'PSG',
         away: 'FC Lorient',
-        kickoffGmt: '20:00 GMT',
+        kickoffGmt: '19:45 GMT',
         status: 'TODAY · UPCOMING',
         score: '0 - 0',
         market: '1X',
@@ -1238,7 +1244,10 @@
           h2h: 'Recent H2H: 1-0, 1-1 (pen win), 3-1 Boca',
         },
       },
-    ].map((match) => ({ ...match, fixtureDate: MATCH_FIXTURE_DATE }));
+    ].map((match) => ({
+      ...match,
+      fixtureDate: MATCH_FIXTURE_DATE_OVERRIDES[match.id] || MATCH_FIXTURE_DATE,
+    }));
 
     function getTodayGmtDate() {
       return new Date().toISOString().slice(0, 10);
@@ -1310,7 +1319,11 @@
               if (!fixture) return item;
               return {
                 ...item,
-                fixtureDate: item.fixtureDate || fixture.fixtureDate,
+                match: `${fixture.home} vs ${fixture.away}`,
+                market: fixture.market,
+                odds: fixture.odds,
+                fixtureDate: fixture.fixtureDate,
+                kickoffGmt: fixture.kickoffGmt,
                 score: item.outcome === 'PENDING' && item.score === 'Not Played Yet'
                   ? 'Awaiting verified full-time result'
                   : item.score,
@@ -1363,6 +1376,7 @@
         'Associação Black Bulls': 'Black Bulls Maputo',
         'Siwelele FC': 'Siwelele',
         'Atlético Madrid': 'Atletico Madrid',
+        PSG: 'Paris Saint-Germain',
       };
       return (aliases[name] || String(name || ''))
         .normalize('NFD')
@@ -1497,10 +1511,13 @@
     }
 
     async function syncVerifiedResults(showFeedback) {
-      const button = document.getElementById('sync-results-btn');
+      const buttons = [
+        document.getElementById('sync-results-btn'),
+        document.getElementById('sync-live-btn'),
+      ].filter(Boolean);
       const status = document.getElementById('history-sync-status');
-      if (button?.disabled) return;
-      if (button) button.disabled = true;
+      if (buttons.some((button) => button.disabled)) return;
+      buttons.forEach((button) => { button.disabled = true; });
       if (status) status.textContent = 'Checking verified full-time score sources…';
 
       try {
@@ -1604,7 +1621,7 @@
         console.error('Verified result sync failed:', error);
         if (status) status.textContent = `Verified result sync failed: ${error.message || 'unknown error'}. Use Sync Verified Results to retry.`;
       } finally {
-        if (button) button.disabled = false;
+        buttons.forEach((button) => { button.disabled = false; });
       }
     }
 
@@ -1632,13 +1649,15 @@
     function renderDailyFixtureHeader() {
       const selectedDate = appState.selectedDate;
       const today = selectedDate === getTodayGmtDate();
-      const dateLabel = formatFixtureDate(selectedDate);
+      const dateLabel = formatFixtureCardDate(selectedDate);
       const dateInput = document.getElementById('fixture-date-picker');
       const headerLabel = document.getElementById('today-date-label');
+      const activeDateLabel = document.getElementById('active-date-label');
       const summary = document.getElementById('daily-fixture-summary');
       const clock = document.getElementById('live-gmt-clock');
       if (dateInput) dateInput.value = selectedDate;
       if (headerLabel) headerLabel.textContent = dateLabel;
+      if (activeDateLabel) activeDateLabel.textContent = today ? 'Active Date:' : 'Selected Date:';
       if (summary) summary.textContent = `${today ? 'Today' : dateLabel} · ${getDayMatches().length} fixture(s) listed · Times shown in GMT.`;
       if (clock) clock.textContent = `${new Date().toISOString().slice(11, 19)} GMT`;
     }
@@ -1675,6 +1694,13 @@
       renderHistoryLedger();
     }
 
+    function showLiveUpcoming() {
+      if (appState.selectedDate !== getTodayGmtDate()) {
+        onSelectedDateChange(getTodayGmtDate());
+      }
+      resetAllFilters();
+    }
+
     function shiftSelectedDate(offset) {
       const date = new Date(`${appState.selectedDate}T00:00:00Z`);
       date.setUTCDate(date.getUTCDate() + offset);
@@ -1684,18 +1710,27 @@
     function updateKpis() {
       let top = 0;
       let lean = 0;
-      let filtered = 0;
+      const isToday = appState.selectedDate === getTodayGmtDate();
       const dayMatches = getDayMatches();
-      dayMatches.forEach((m) => {
+      const scoredMatches = isToday ? dayMatches.filter((match) => match.livePhase !== 'LIVE') : dayMatches;
+      scoredMatches.forEach((m) => {
         const { tier } = computeEvAndTier(m);
         if (tier === 'TOP PICK') top++;
         else if (tier === 'LEAN') lean++;
-        else filtered++;
       });
+      const playedWithResults = appState.history.filter((item) =>
+        item.fixtureDate === appState.selectedDate && item.outcome !== 'PENDING'
+      ).length;
+      document.getElementById('kpi-total-label').textContent = isToday ? 'Live & Upcoming' : 'Fixtures on Selected Date';
+      document.getElementById('kpi-total-description').textContent = isToday ? 'Active Slate Remaining' : formatFixtureDate(appState.selectedDate);
+      document.getElementById('kpi-top-label').textContent = isToday ? 'Upcoming TOP PICKS' : 'TOP PICKS';
+      document.getElementById('kpi-lean-label').textContent = isToday ? 'Upcoming LEANS' : 'QUALIFIED LEANS';
+      document.getElementById('kpi-results-label').textContent = isToday ? 'Played With Results' : 'Results Recorded';
+      document.getElementById('kpi-results-description').textContent = 'Verified full-time results';
       document.getElementById('kpi-total-slate').textContent = dayMatches.length;
       document.getElementById('kpi-top-picks').textContent = top;
       document.getElementById('kpi-leans').textContent = lean;
-      document.getElementById('kpi-filtered').textContent = filtered;
+      document.getElementById('kpi-filtered').textContent = playedWithResults;
     }
 
     function renderTargetsBoard() {
@@ -1905,9 +1940,13 @@
           const ev = computeEvAndTier(m);
           const isFiltered = ev.tier === 'FILTERED';
           const isLive = m.livePhase === 'LIVE';
+          const isFinished = m.livePhase === 'FINISHED';
           const liveScore = m.liveScore
             ? `${m.home} ${m.liveScore.replace('-', ' - ')} ${m.away}`
             : 'Live score unavailable';
+          const finalScore = m.liveScore
+            ? `${m.home} ${m.liveScore.replace('-', ' - ')} ${m.away}`
+            : 'Final score unavailable';
           const badgeClass =
             ev.tier === 'TOP PICK'
               ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
@@ -1940,6 +1979,11 @@
                   <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/50 bg-rose-500/10 px-4 py-3">
                     <span class="text-xs font-extrabold uppercase tracking-wide text-rose-300">LIVE IN-PLAY · ${m.liveMinute || 'LIVE'}</span>
                     <span class="rounded-lg bg-slate-950 px-3 py-1.5 text-sm font-black text-white">${liveScore}</span>
+                  </div>
+                ` : isFinished ? `
+                  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wide text-emerald-300">FULL TIME</span>
+                    <span class="rounded-lg bg-slate-950 px-3 py-1.5 text-sm font-black text-white">${finalScore}</span>
                   </div>
                 ` : ''}
 
