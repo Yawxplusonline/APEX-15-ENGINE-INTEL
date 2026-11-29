@@ -720,7 +720,11 @@
     };
 
     function getAllMatches() {
-      return [...appState.customMatches, ...MATCHES_DATA];
+      const now = Date.now();
+      return [...appState.customMatches, ...MATCHES_DATA].filter((match) => {
+        const kickoff = new Date(match.kickoffIso).getTime();
+        return Number.isFinite(kickoff) && now < kickoff + 115 * 60 * 1000;
+      });
     }
 
     function buildMajorEnginesFromMatch(match) {
@@ -745,7 +749,8 @@
         const mins = diffMin % 60;
         return { badgeText: `UPCOMING · IN ${hrs}H ${mins}M`, settled: false };
       }
-      return { badgeText: '90-MIN WINDOW ACTIVE', settled: false };
+      const ftInMin = Math.max(1, Math.ceil((ko + 115 * 60 * 1000 - now) / 60000));
+      return { badgeText: `IN PLAY · FT WINDOW ~${ftInMin}M`, settled: false };
     }
 
     function getFilteredMatches() {
@@ -1252,6 +1257,9 @@
     }
 
     function renderAll() {
+      appState.slipIds = appState.slipIds.filter((id) =>
+        getAllMatches().some((match) => match.id === id)
+      );
       renderKpiStrip();
       renderTeamQuickBoard();
       renderLeagueFilterBar();
@@ -1263,6 +1271,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       updateClock();
       setInterval(updateClock, 1000);
+      setInterval(renderAll, 30000);
       renderAll();
     });
   </script>
