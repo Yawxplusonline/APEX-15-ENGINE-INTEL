@@ -190,7 +190,7 @@
             Win / Loss History &amp; Settlement Ledger
           </h2>
           <p class="text-xs text-slate-400">
-            Qualified tips are logged automatically and settled from verified full-time scores. Unverified results stay <span class="text-amber-300 font-semibold">PENDING</span>.
+            Showing only the selected day’s tips. Choose another date above to review that day; unverified results stay <span class="text-amber-300 font-semibold">PENDING</span>.
           </p>
         </div>
 
@@ -208,7 +208,7 @@
             <option value="LOST">LOST Only</option>
           </select>
           <button onclick="clearSettledHistory()" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/20">
-            Reset Ledger
+            Reset Selected Day
           </button>
         </div>
       </div>
@@ -1481,6 +1481,7 @@
       renderMatchesFeed();
       renderDroppingOddsSelect();
       renderLiveDroppingOdds();
+      renderHistoryLedger();
     }
 
     function shiftSelectedDate(offset) {
@@ -1924,12 +1925,13 @@
       const container = document.getElementById('history-ledger-body');
       const filterVal = document.getElementById('history-filter')?.value || 'ALL';
       if (!container) return;
+      const dayHistory = appState.history.filter((item) => item.fixtureDate === appState.selectedDate);
 
       let won = 0;
       let lost = 0;
       let netUnits = 0;
 
-      appState.history.forEach((item) => {
+      dayHistory.forEach((item) => {
         if (item.outcome === 'WON') {
           won++;
           netUnits += (item.odds - 1) * (item.stake || 100);
@@ -1946,7 +1948,7 @@
         statsBadge.textContent = `${won}W - ${lost}L · Win Rate: ${winRate}% · Net: ${netUnits >= 0 ? '+' : ''}${netUnits.toFixed(1)}u`;
       }
 
-      const items = appState.history.filter((item) => filterVal === 'ALL' || item.outcome === filterVal);
+      const items = dayHistory.filter((item) => filterVal === 'ALL' || item.outcome === filterVal);
 
       if (items.length === 0) {
         container.innerHTML = `<p class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-center text-xs text-slate-400">No entries in this filter view.</p>`;
@@ -1978,10 +1980,26 @@
     }
 
     function clearSettledHistory() {
-      localStorage.removeItem(HISTORY_STORAGE_KEY);
-      appState.history = loadSavedHistory();
+      const date = appState.selectedDate;
+      const retainedHistory = appState.history.filter((item) => item.fixtureDate !== date);
+      const resetTips = getScheduledMatches(date)
+        .filter((match) => computeEvAndTier(match).tier !== 'FILTERED')
+        .map((match) => ({
+          id: `hist-${match.id}`,
+          match: `${match.home} vs ${match.away}`,
+          leagueName: match.leagueName,
+          fixtureDate: match.fixtureDate,
+          kickoffGmt: match.kickoffGmt,
+          market: match.market,
+          odds: match.odds,
+          outcome: 'PENDING',
+          score: 'Not Played Yet',
+          stake: 100,
+        }));
+      appState.history = [...retainedHistory, ...resetTips];
+      saveHistory(appState.history);
       renderHistoryLedger();
-      showToast('Ledger reset to today’s unplayed PENDING slate.');
+      showToast(`Reset the ledger for ${formatFixtureDate(date)}.`);
     }
 
     async function crossCheckVerifiedSerieAFixture() {
