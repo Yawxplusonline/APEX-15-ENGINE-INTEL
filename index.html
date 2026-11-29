@@ -56,7 +56,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-400">
-            Sun, Nov 29, 2026 · 15-Engine Consensus (<span class="text-emerald-400 font-semibold">1X</span> · <span class="text-sky-400 font-semibold">X2</span> · <span class="text-amber-300 font-semibold">Over 1.5</span>) + Vig-Free +EV Gate
+            Sun, Nov 29, 2026 · 15-Engine Consensus (<span class="text-emerald-400 font-semibold">1X</span> · <span class="text-sky-400 font-semibold">X2</span> · <span class="text-amber-300 font-semibold">Over 1.5 — Denmark 1st Division only</span>) + Vig-Free +EV Gate
           </p>
         </div>
       </div>
@@ -246,6 +246,13 @@
         <button onclick="closeScannerModal()" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-300">✕</button>
       </div>
       <form onsubmit="runCustomScan(event)" class="mt-4 space-y-3 text-xs">
+        <div>
+          <label class="mb-1 block font-semibold text-slate-300">League (required for Over 1.5 eligibility)</label>
+          <select id="scan-league" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white">
+            <option value="other" selected>Other league</option>
+            <option value="denmark2">Denmark First Division</option>
+          </select>
+        </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label class="mb-1 block font-semibold text-slate-300">Home Team</label>
@@ -304,6 +311,18 @@
 
   <script>
     const HISTORY_STORAGE_KEY = 'apex_15engine_history_v4';
+    const DENMARK_FIRST_DIVISION_ID = 'denmark2';
+
+    function isOver15Market(market) {
+      return market === 'Over 1.5 Goals' || market === 'Over 1.5' || market === 'O15';
+    }
+
+    function isDenmarkFirstDivision(match) {
+      return match.league === DENMARK_FIRST_DIVISION_ID ||
+        match.leagueId === DENMARK_FIRST_DIVISION_ID ||
+        match.leagueName === 'Denmark 1st Division' ||
+        match.leagueName === 'Denmark First Division';
+    }
 
     const LEAGUES = [
       { id: 'ALL', label: 'All Leagues (Today Slate)' },
@@ -1230,9 +1249,10 @@
     function computeEvAndTier(m) {
       const evPct = (m.modelProb * m.odds - 1) * 100;
       let tier = 'FILTERED';
-      if (!m.valueTight && !m.trapFlag && m.confidence >= 76 && evPct >= 2.5 && m.odds >= 1.15 && m.odds <= 1.65) {
+      const marketEligible = !isOver15Market(m.market) || isDenmarkFirstDivision(m);
+      if (marketEligible && !m.valueTight && !m.trapFlag && m.confidence >= 76 && evPct >= 2.5 && m.odds >= 1.15 && m.odds <= 1.65) {
         tier = 'TOP PICK';
-      } else if (!m.valueTight && !m.trapFlag && m.confidence >= 72 && evPct >= 0.0 && m.odds >= 1.12 && m.odds <= 1.65) {
+      } else if (marketEligible && !m.valueTight && !m.trapFlag && m.confidence >= 72 && evPct >= 0.0 && m.odds >= 1.12 && m.odds <= 1.65) {
         tier = 'LEAN';
       }
       return {
@@ -1247,7 +1267,13 @@
         const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.filter((item) =>
+              item.outcome !== 'PENDING' ||
+              !isOver15Market(item.market) ||
+              isDenmarkFirstDivision({ leagueName: item.leagueName })
+            );
+          }
         }
       } catch (e) {}
 
@@ -1654,6 +1680,7 @@
       e.preventDefault();
       const home = document.getElementById('scan-home').value.trim();
       const away = document.getElementById('scan-away').value.trim();
+      const leagueId = document.getElementById('scan-league').value;
       const o1 = parseFloat(document.getElementById('scan-o1').value);
       const ox = parseFloat(document.getElementById('scan-ox').value);
       const o2 = parseFloat(document.getElementById('scan-o2').value);
@@ -1683,6 +1710,16 @@
         chosenOdd = oddx2;
         modelProb = Math.min(0.92, fairX2 + 0.04);
         votes = 13;
+      }
+
+      if (isOver15Market(market) && leagueId !== DENMARK_FIRST_DIVISION_ID) {
+        document.getElementById('custom-scan-result').innerHTML = `
+          <div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs">
+            <p class="font-extrabold text-amber-300">OVER 1.5 FILTERED</p>
+            <p class="mt-1 text-slate-300">Over 1.5 tips are only allowed for Denmark First Division. Select that league to evaluate this market.</p>
+          </div>
+        `;
+        return;
       }
 
       const evPct = (modelProb * chosenOdd - 1) * 100;
