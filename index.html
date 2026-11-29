@@ -101,9 +101,9 @@
         <p class="mt-0.5 text-xs text-slate-400">Conf ≥ 76% · EV ≥ +2.5%</p>
       </div>
       <div class="glass-panel rounded-2xl p-4">
-        <p id="kpi-lean-label" class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Upcoming LEANS</p>
+        <p id="kpi-lean-label" class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Upcoming LEANS + RISK PICKS</p>
         <p id="kpi-leans" class="mt-1 text-2xl font-black text-sky-300">6</p>
-        <p class="mt-0.5 text-xs text-slate-400">Conf ≥ 72% · EV ≥ +0.0%</p>
+        <p id="kpi-lean-description" class="mt-0.5 text-xs text-slate-400">Includes risk-flagged picks with warnings</p>
       </div>
       <div class="glass-panel rounded-2xl p-4">
         <p id="kpi-results-label" class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Played With Results</p>
@@ -175,7 +175,7 @@
             </h2>
           </div>
           <p class="mt-0.5 text-xs text-slate-400">
-            Monitors opening vs. live market prices (≥ 3.0% implied shift window) and auto-blocks <code class="text-amber-300">VALUE_TIGHT</code> lines.
+            Shows picks for flagged matches and surfaces overround, low-odds, and supplied RLM warnings without hiding them.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -207,9 +207,9 @@
         <div class="flex flex-wrap items-center gap-2">
           <select id="view-tab-select" onchange="onViewTabChange(this.value)" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-white focus:border-emerald-400 focus:outline-none">
             <option value="ALL_TODAY" selected>Every Fixture for Selected Day</option>
-            <option value="ALL_FIXTURES">Qualified Tips Only (TOP PICK &amp; LEAN)</option>
+            <option value="ALL_FIXTURES">Tips Only (TOP PICK, LEAN &amp; RISK PICK)</option>
             <option value="UNANIMOUS_ONLY">TOP PICKS Only (13–15/15)</option>
-            <option value="VETO_AUDIT">FILTERED / VALUE_TIGHT / Trap Audit</option>
+            <option value="VETO_AUDIT">Filtered / Risk-Flag Audit</option>
           </select>
         </div>
       </div>
@@ -1287,14 +1287,28 @@
       };
     }
 
+    function getMarketRiskWarnings(match) {
+      const vigFree = computeVigFree(match.odds1X2.o1, match.odds1X2.oX, match.odds1X2.o2);
+      const warnings = [];
+      if (100 + Number(vigFree.margin) > 108) warnings.push('Overround >108%');
+      if (match.rlmDrift === true) warnings.push('RLM drift');
+      if (match.valueTight) warnings.push('Value-tight price');
+      if (match.trapFlag) warnings.push('Variance trap');
+      if (match.odds < 1.16) warnings.push('Odds <1.16');
+      return warnings;
+    }
+
     function computeEvAndTier(m) {
       const evPct = (m.modelProb * m.odds - 1) * 100;
       let tier = 'FILTERED';
       const marketEligible = !isOver15Market(m.market) || isDenmarkFirstDivision(m);
-      if (marketEligible && !m.valueTight && !m.trapFlag && m.confidence >= 76 && evPct >= 2.5 && m.odds >= 1.15 && m.odds <= 1.65) {
+      const hasRiskWarning = getMarketRiskWarnings(m).length > 0;
+      if (marketEligible && m.confidence >= 76 && evPct >= 2.5 && m.odds <= 1.65) {
         tier = 'TOP PICK';
-      } else if (marketEligible && !m.valueTight && !m.trapFlag && m.confidence >= 72 && evPct >= 0.0 && m.odds >= 1.12 && m.odds <= 1.65) {
+      } else if (marketEligible && m.confidence >= 72 && evPct >= 0.0 && m.odds <= 1.65) {
         tier = 'LEAN';
+      } else if (marketEligible && hasRiskWarning && m.odds <= 1.65) {
+        tier = 'RISK PICK';
       }
       return {
         evPct,
@@ -1716,7 +1730,7 @@
       scoredMatches.forEach((m) => {
         const { tier } = computeEvAndTier(m);
         if (tier === 'TOP PICK') top++;
-        else if (tier === 'LEAN') lean++;
+        else if (tier === 'LEAN' || tier === 'RISK PICK') lean++;
       });
       const playedWithResults = appState.history.filter((item) =>
         item.fixtureDate === appState.selectedDate && item.outcome !== 'PENDING'
@@ -1724,7 +1738,7 @@
       document.getElementById('kpi-total-label').textContent = isToday ? 'Live & Upcoming' : 'Fixtures on Selected Date';
       document.getElementById('kpi-total-description').textContent = isToday ? 'Active Slate Remaining' : formatFixtureDate(appState.selectedDate);
       document.getElementById('kpi-top-label').textContent = isToday ? 'Upcoming TOP PICKS' : 'TOP PICKS';
-      document.getElementById('kpi-lean-label').textContent = isToday ? 'Upcoming LEANS' : 'QUALIFIED LEANS';
+      document.getElementById('kpi-lean-label').textContent = isToday ? 'Upcoming LEANS + RISK PICKS' : 'LEANS + RISK PICKS';
       document.getElementById('kpi-results-label').textContent = isToday ? 'Played With Results' : 'Results Recorded';
       document.getElementById('kpi-results-description').textContent = 'Verified full-time results';
       document.getElementById('kpi-total-slate').textContent = dayMatches.length;
@@ -1738,25 +1752,26 @@
       if (!board) return;
       const pills = [];
 
-      getDayMatches()
-        .filter((match) => computeEvAndTier(match).tier !== 'FILTERED')
-        .forEach((match) => {
-          const isHomePick = match.market === '1X';
-          const team = isHomePick ? match.home : match.away;
-          const targetClass = isHomePick
-            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20'
-            : 'border-sky-500/30 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20';
-          const labelClass = isHomePick ? 'text-emerald-400' : 'text-sky-400';
-          pills.push(`
-            <button onclick="filterByTeam('${team.replace(/'/g, "\\'")}')" class="rounded-xl border px-2.5 py-1 text-xs font-semibold transition ${targetClass}">
-              ${team} <span class="${labelClass} font-extrabold">[${match.market}]</span>
-            </button>
-          `);
-        });
+      getDayMatches().forEach((match) => {
+        const tier = computeEvAndTier(match).tier;
+        if (tier === 'FILTERED') return;
+        const isHomePick = match.market === '1X';
+        const team = isHomePick ? match.home : match.away;
+        const isRiskPick = tier === 'RISK PICK';
+        const targetClass = isHomePick
+          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20'
+          : 'border-sky-500/30 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20';
+        const labelClass = isHomePick ? 'text-emerald-400' : 'text-sky-400';
+        pills.push(`
+          <button onclick="filterByTeam('${team.replace(/'/g, "\\'")}')" class="rounded-xl border px-2.5 py-1 text-xs font-semibold transition ${targetClass}">
+            ${team} <span class="${labelClass} font-extrabold">[${match.market}]</span>${isRiskPick ? '<span class="ml-1 font-extrabold text-amber-300">RISK</span>' : ''}
+          </button>
+        `);
+      });
 
       board.innerHTML = pills.length
         ? pills.join('')
-        : '<p class="text-xs text-slate-400">No qualified fixtures for this day.</p>';
+        : '<p class="text-xs text-slate-400">No recommended fixtures for this day.</p>';
     }
 
     function filterByTeam(teamName) {
@@ -1864,6 +1879,7 @@
       }
       const ev = computeEvAndTier(m);
       const sharpSteam = m.impliedDropPct >= 3.0 && !m.valueTight;
+      const riskWarnings = getMarketRiskWarnings(m);
 
       panel.innerHTML = `
         <div class="grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 sm:grid-cols-4">
@@ -1880,14 +1896,15 @@
           <div>
             <p class="text-[11px] font-semibold uppercase text-slate-400">Engine 5 Flow Status</p>
             <p class="mt-1 text-xs font-extrabold ${m.valueTight ? 'text-amber-300' : sharpSteam ? 'text-emerald-300' : 'text-slate-300'}">
-              ${m.valueTight ? 'VALUE_TIGHT (Filtered Out)' : sharpSteam ? 'SHARP STEAM CONFIRMED (≥ 3.0%)' : 'STANDARD MARKET FLOW'}
+              ${m.valueTight ? 'VALUE_TIGHT (PICK SHOWN WITH WARNING)' : sharpSteam ? 'SHARP STEAM CONFIRMED (≥ 3.0%)' : 'STANDARD MARKET FLOW'}
             </p>
             <p class="mt-0.5 text-xs text-slate-400">Calibrated EV: <span class="font-bold ${ev.evPct >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${ev.evPct >= 0 ? '+' : ''}${ev.evPct.toFixed(2)}%</span></p>
+            ${riskWarnings.length ? `<p class="mt-1 text-[11px] font-semibold text-amber-300">Risk watch: ${riskWarnings.join(' · ')}</p>` : ''}
           </div>
           <div class="flex flex-col justify-center">
             <div class="rounded-xl border ${ev.tier === 'FILTERED' ? 'border-amber-500/40 bg-amber-500/10 text-amber-200' : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'} px-3 py-2 text-center">
               <p class="text-[10px] font-bold uppercase tracking-wider">15-Engine Verdict</p>
-              <p class="text-sm font-black">${ev.tier === 'FILTERED' ? 'FILTERED / SKIP' : `${m.market} @ ${m.odds.toFixed(2)}`}</p>
+              <p class="text-sm font-black">${ev.tier === 'FILTERED' ? 'FILTERED / SKIP' : `${ev.tier === 'RISK PICK' ? 'RISK PICK · ' : ''}${m.market} @ ${m.odds.toFixed(2)}`}</p>
             </div>
           </div>
         </div>
@@ -1908,7 +1925,7 @@
         if (appState.league !== 'ALL' && m.league !== appState.league) return false;
         if (appState.viewTab === 'ALL_FIXTURES' && ev.tier === 'FILTERED') return false;
         if (appState.viewTab === 'UNANIMOUS_ONLY' && ev.tier !== 'TOP PICK') return false;
-        if (appState.viewTab === 'VETO_AUDIT' && ev.tier !== 'FILTERED') return false;
+        if (appState.viewTab === 'VETO_AUDIT' && ev.tier !== 'FILTERED' && getMarketRiskWarnings(m).length === 0) return false;
         if (query) {
           const haystack = `${m.home} ${m.away} ${m.leagueName} ${m.market} ${m.stageLabel}`.toLowerCase();
           if (!haystack.includes(query)) return false;
@@ -1941,6 +1958,7 @@
           const isFiltered = ev.tier === 'FILTERED';
           const isLive = m.livePhase === 'LIVE';
           const isFinished = m.livePhase === 'FINISHED';
+          const riskWarnings = getMarketRiskWarnings(m);
           const liveScore = m.liveScore
             ? `${m.home} ${m.liveScore.replace('-', ' - ')} ${m.away}`
             : 'Live score unavailable';
@@ -1997,6 +2015,9 @@
                     <p class="mt-0.5 text-[11px] text-slate-400">
                       Vig-Free 1X2: <span class="text-slate-200">1: ${vf.p1}% | X: ${vf.pX}% | 2: ${vf.p2}%</span> (Margin ${vf.margin}%)
                     </p>
+                    ${riskWarnings.length ? `
+                      <p class="mt-1 text-[11px] font-semibold text-amber-300">RISK WATCH · ${riskWarnings.join(' · ')}</p>
+                    ` : ''}
                   </div>
 
                   <div class="shrink-0 rounded-2xl border ${isFiltered ? 'border-amber-500/40 bg-amber-500/10' : 'border-emerald-500/40 bg-emerald-500/10'} px-4 py-2.5 text-center">
@@ -2056,6 +2077,7 @@
       if (!m) return;
       const ev = computeEvAndTier(m);
       const vf = computeVigFree(m.odds1X2.o1, m.odds1X2.oX, m.odds1X2.o2);
+      const riskWarnings = getMarketRiskWarnings(m);
 
       document.getElementById('modal-league').textContent = `${m.leagueName} · ${m.stageLabel}`;
       document.getElementById('modal-title').textContent = `${m.home} vs ${m.away} (${m.kickoffGmt})`;
@@ -2065,7 +2087,7 @@
         ['E1 · Opta Form & Performance', `Model Win/Cover Prob: ${(m.modelProb * 100).toFixed(1)}% · Confidence: ${m.confidence}%`],
         ['E2 · Run-In Difficulty & Schedule', m.runInVerdict],
         ['E3 · Venue-Weighted PPG', `Home Venue PPG: ${m.ppgHome.toFixed(2)} vs Away Venue PPG: ${m.ppgAway.toFixed(2)} (Gap: ${Math.abs(m.ppgHome - m.ppgAway).toFixed(2)})`],
-        ['E4 · Bookmaker Vig-Free & Trap Shield', `Fair 1X2: 1=${vf.p1}%, X=${vf.pX}%, 2=${vf.p2}% (Overround ${vf.margin}%) · Trap Flag: ${m.trapFlag ? 'ACTIVE' : 'CLEAR'}`],
+        ['E4 · Bookmaker Vig-Free & Risk Signals', `Fair 1X2: 1=${vf.p1}%, X=${vf.pX}%, 2=${vf.p2}% (Overround ${(100 + Number(vf.margin)).toFixed(2)}%) · Risk warnings: ${riskWarnings.length ? riskWarnings.join(', ') : 'None flagged'}`],
         ['E5 · Dropping Odds & Sharp Flow', `Open ${m.openOdds.toFixed(2)} → Live ${m.odds.toFixed(2)} (+${m.impliedDropPct}% shift) · Tight Value: ${m.valueTight ? 'YES' : 'NO'}`],
         ['E6 · Goal Expectancy (O2.5 Profile)', `Avg Over 2.5 Profile: ${(m.avgO25 * 100).toFixed(0)}%`],
         ['E7 · Standings & Points Gap', m.subEngines.pointsGap],
@@ -2164,15 +2186,24 @@
       }
 
       const evPct = (modelProb * chosenOdd - 1) * 100;
-      const qualified = evPct >= 0 && chosenOdd >= 1.12 && chosenOdd <= 1.65;
+      const highOverround = 100 + Number(vf.margin) > 108;
+      const lowOdds = chosenOdd < 1.16;
+      const qualified = evPct >= 0 && chosenOdd <= 1.65;
+      const riskPick = !qualified && chosenOdd <= 1.65 && (highOverround || lowOdds);
+      const recommended = qualified || riskPick;
+      const riskWarnings = [
+        highOverround ? 'Overround >108%' : '',
+        lowOdds ? 'Odds <1.16' : '',
+      ].filter(Boolean);
 
       document.getElementById('custom-scan-result').innerHTML = `
-        <div class="rounded-xl border ${qualified ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-amber-500/40 bg-amber-500/10'} p-3.5 text-xs">
+        <div class="rounded-xl border ${recommended ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-amber-500/40 bg-amber-500/10'} p-3.5 text-xs">
           <p class="font-extrabold text-white">${home} vs ${away}</p>
           <p class="mt-1 text-slate-300">Vig-Free Fair 1X2: 1=${vf.p1}% | X=${vf.pX}% | 2=${vf.p2}% (Margin ${vf.margin}%)</p>
-          <p class="mt-1 font-bold ${qualified ? 'text-emerald-300' : 'text-amber-300'}">
-            15-Engine Output (${votes}/15): ${qualified ? `${market} @ ${chosenOdd.toFixed(2)} (EV ${evPct >= 0 ? '+' : ''}${evPct.toFixed(2)}%)` : `FILTERED / SKIP (EV ${evPct.toFixed(2)}%)`}
+          <p class="mt-1 font-bold ${recommended ? 'text-emerald-300' : 'text-amber-300'}">
+            15-Engine Output (${votes}/15): ${recommended ? `${market} @ ${chosenOdd.toFixed(2)}${riskPick ? ' (RISK PICK)' : ''} (EV ${evPct >= 0 ? '+' : ''}${evPct.toFixed(2)}%)` : `FILTERED / SKIP (EV ${evPct.toFixed(2)}%)`}
           </p>
+          ${riskWarnings.length ? `<p class="mt-1 font-semibold text-amber-300">Risk watch · ${riskWarnings.join(' · ')}</p>` : ''}
         </div>
       `;
     }
