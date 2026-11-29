@@ -1449,7 +1449,7 @@
       const addedTime = minuteMatch[2] ? `+${minuteMatch[2]}` : '';
       const displayMinute = `${minute}${addedTime}'`;
       const maxTime = Number(status.liveTime?.maxTime);
-      const period = maxTime > 90 ? 'ET' : maxTime > 45 || minute > 45 || status.halfs?.secondHalfStarted ? '2H' : '1H';
+      const period = maxTime > 90 || minute > 90 ? 'ET' : maxTime > 45 || minute > 45 || status.halfs?.secondHalfStarted ? '2H' : '1H';
       return `${period} (${displayMinute})`;
     }
 
