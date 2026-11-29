@@ -76,9 +76,10 @@
     <section class="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
       <div>
         <h2 class="text-sm font-extrabold uppercase tracking-wide text-white">Daily Fixtures</h2>
-        <p id="daily-fixture-summary" class="mt-0.5 text-xs text-slate-400">Browse fixtures day by day; today only upcoming kickoffs are shown (GMT).</p>
+        <p id="daily-fixture-summary" class="mt-0.5 text-xs text-slate-400">Browse fixtures day by day; today only live and upcoming games are shown.</p>
       </div>
       <div class="flex items-center gap-2">
+        <span id="live-gmt-clock" class="hidden text-xs font-bold text-emerald-300 sm:inline">--:--:-- GMT</span>
         <button onclick="shiftSelectedDate(-1)" aria-label="Previous day" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-slate-200 hover:border-emerald-500/50">←</button>
         <input id="fixture-date-picker" type="date" onchange="onSelectedDateChange(this.value)" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-white focus:border-emerald-400 focus:outline-none" />
         <button onclick="shiftSelectedDate(1)" aria-label="Next day" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-slate-200 hover:border-emerald-500/50">→</button>
@@ -1218,6 +1219,8 @@
       const today = getTodayGmtDate();
       return getScheduledMatches(date).filter((match) => {
         if (date !== today) return true;
+        if (match.livePhase === 'FINISHED' || match.livePhase === 'CANCELLED') return false;
+        if (match.livePhase === 'LIVE') return true;
         const kickoff = getMatchKickoffDateTime(match);
         return kickoff && kickoff.getTime() > Date.now();
       });
@@ -1330,6 +1333,20 @@
         .replace(/[^a-z0-9]/g, '');
     }
 
+    function findMatchingFotMobEvent(match, events) {
+      const normalizedHome = normalizeResultTeamName(match.home);
+      const normalizedAway = normalizeResultTeamName(match.away);
+      const scheduledKickoff = getMatchKickoffDateTime(match);
+      return events.find((item) => {
+        const status = item.status || {};
+        const eventKickoff = new Date(status.utcTime);
+        if (!match.fixtureDate || !String(status.utcTime || '').startsWith(match.fixtureDate)) return false;
+        if (!scheduledKickoff || Number.isNaN(eventKickoff.getTime()) || Math.abs(eventKickoff.getTime() - scheduledKickoff.getTime()) > 6 * 60 * 60 * 1000) return false;
+        return normalizeResultTeamName(item.home?.name) === normalizedHome &&
+          normalizeResultTeamName(item.away?.name) === normalizedAway;
+      });
+    }
+
     function getVerifiedScoreboardResult(match, events) {
       const normalizedHome = normalizeResultTeamName(match.home);
       const normalizedAway = normalizeResultTeamName(match.away);
@@ -1364,26 +1381,60 @@
     }
 
     function getVerifiedFotMobResult(match, events) {
-      const normalizedHome = normalizeResultTeamName(match.home);
-      const normalizedAway = normalizeResultTeamName(match.away);
-      const scheduledKickoff = getMatchKickoffDateTime(match);
-      const event = events.find((item) => {
-        const status = item.status || {};
-        const eventKickoff = new Date(status.utcTime);
-        if (!match.fixtureDate || !String(status.utcTime || '').startsWith(match.fixtureDate)) return false;
-        if (!scheduledKickoff || Number.isNaN(eventKickoff.getTime()) || Math.abs(eventKickoff.getTime() - scheduledKickoff.getTime()) > 6 * 60 * 60 * 1000) return false;
-        if (status.finished !== true || status.cancelled === true || status.awarded === true) return false;
-        if (/abandon|cancel|postpon/i.test(`${status.reason?.short || ''} ${status.reason?.long || ''}`)) return false;
-        return normalizeResultTeamName(item.home?.name) === normalizedHome &&
-          normalizeResultTeamName(item.away?.name) === normalizedAway;
-      });
-
+      const event = findMatchingFotMobEvent(match, events);
+      if (event?.status?.finished !== true) return null;
+      if (event.status.cancelled === true || event.status.awarded === true) return null;
+      if (/abandon|cancel|postpon/i.test(`${event.status.reason?.short || ''} ${event.status.reason?.long || ''}`)) return null;
       if (!event || event.home?.score == null || event.away?.score == null ||
           String(event.home.score).trim() === '' || String(event.away.score).trim() === '') return null;
       const homeGoals = Number(event.home.score);
       const awayGoals = Number(event.away.score);
       if (!Number.isInteger(homeGoals) || !Number.isInteger(awayGoals)) return null;
       return { homeGoals, awayGoals };
+    }
+
+    function updateMatchPhaseFromFotMob(match, events) {
+      const event = findMatchingFotMobEvent(match, events);
+      if (!event) return;
+
+      const status = event.status || {};
+      if (status.cancelled === true || status.awarded === true ||
+          /abandon|cancel|postpon/i.test(`${status.reason?.short || ''} ${status.reason?.long || ''}`)) {
+        match.livePhase = 'CANCELLED';
+        match.liveScore = null;
+        match.liveMinute = null;
+        return;
+      }
+
+      const kickoff = new Date(status.utcTime);
+      match.kickoffGmt = `${kickoff.toISOString().slice(11, 16)} GMT`;
+      const historyItem = appState.history.find((item) => item.id === `hist-${match.id}`);
+      if (historyItem) historyItem.kickoffGmt = match.kickoffGmt;
+      match.liveScore = null;
+      const hasScore = event.home?.score != null && event.away?.score != null &&
+        String(event.home.score).trim() !== '' && String(event.away.score).trim() !== '';
+      const homeGoals = hasScore ? Number(event.home.score) : NaN;
+      const awayGoals = hasScore ? Number(event.away.score) : NaN;
+
+      if (status.finished === true) {
+        match.livePhase = 'FINISHED';
+        match.liveMinute = 'FT';
+        if (Number.isInteger(homeGoals) && homeGoals >= 0 && Number.isInteger(awayGoals) && awayGoals >= 0) {
+          match.liveScore = `${homeGoals}-${awayGoals}`;
+        }
+      } else if (status.ongoing === true || status.started === true) {
+        match.livePhase = 'LIVE';
+        const minute = String(status.liveTime?.short || '').trim();
+        match.liveMinute = /^\d{1,3}(?:\+\d{1,2})?'?$/.test(minute) ? minute : '';
+        match.liveScore = Number.isInteger(homeGoals) && homeGoals >= 0 &&
+          Number.isInteger(awayGoals) && awayGoals >= 0
+          ? `${homeGoals}-${awayGoals}`
+          : null;
+      } else {
+        match.livePhase = 'UPCOMING';
+        match.liveMinute = null;
+        match.liveScore = null;
+      }
     }
 
     async function syncVerifiedResults(showFeedback) {
@@ -1418,7 +1469,7 @@
           }
         }));
         const resultsByLeague = new Map(scoreboardResults.map((result) => [`${result.code}:${result.date}`, result]));
-        const fotmobDates = [...new Set(pendingMatches.map((match) => match.fixtureDate).filter(Boolean))];
+        const fotmobDates = [...new Set(MATCHES_DATA.map((match) => match.fixtureDate).filter(Boolean))];
         const fotmobResults = await Promise.all(fotmobDates.map(async (date) => {
           try {
             const response = await fetch(
@@ -1433,8 +1484,15 @@
             return { date, error };
           }
         }));
-        const fotmobEventsByDate = new Map(fotmobResults.map((result) => [result.date, result.events || []]));
+        const fotmobEventsByDate = new Map(fotmobResults
+          .filter((result) => !result.error)
+          .map((result) => [result.date, result.events || []]));
         const failedFotmobDates = fotmobResults.filter((result) => result.error).map((result) => result.date);
+        MATCHES_DATA.forEach((match) => {
+          if (fotmobEventsByDate.has(match.fixtureDate)) {
+            updateMatchPhaseFromFotMob(match, fotmobEventsByDate.get(match.fixtureDate));
+          }
+        });
         let settledCount = 0;
 
         pendingMatches.forEach((match) => {
@@ -1464,6 +1522,12 @@
         });
 
         if (settledCount > 0) saveHistory(appState.history);
+        updateKpis();
+        renderDailyFixtureHeader();
+        renderTargetsBoard();
+        renderMatchesFeed();
+        renderDroppingOddsSelect();
+        renderLiveDroppingOdds();
         renderHistoryLedger();
         const pendingCount = appState.history.filter((item) =>
           item.fixtureDate === appState.selectedDate && item.outcome === 'PENDING'
@@ -1512,9 +1576,11 @@
       const dateInput = document.getElementById('fixture-date-picker');
       const headerLabel = document.getElementById('today-date-label');
       const summary = document.getElementById('daily-fixture-summary');
+      const clock = document.getElementById('live-gmt-clock');
       if (dateInput) dateInput.value = selectedDate;
       if (headerLabel) headerLabel.textContent = dateLabel;
       if (summary) summary.textContent = `${today ? 'Today' : dateLabel} · ${getDayMatches().length} fixture(s) listed · Times shown in GMT.`;
+      if (clock) clock.textContent = `${new Date().toISOString().slice(11, 19)} GMT`;
     }
 
     function formatFixtureDate(date) {
@@ -1758,6 +1824,7 @@
           const vf = computeVigFree(m.odds1X2.o1, m.odds1X2.oX, m.odds1X2.o2);
           const ev = computeEvAndTier(m);
           const isFiltered = ev.tier === 'FILTERED';
+          const isLive = m.livePhase === 'LIVE';
           const badgeClass =
             ev.tier === 'TOP PICK'
               ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
@@ -1779,12 +1846,19 @@
                     </span>
                   </div>
                   <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-slate-300">${m.kickoffGmt}</span>
+                    <span class="text-xs font-bold ${isLive ? 'text-rose-300' : 'text-slate-300'}">${isLive ? `LIVE ${m.liveMinute || ''}` : m.kickoffGmt}</span>
                     <span class="rounded-lg border ${badgeClass} px-2.5 py-1 text-[11px] font-extrabold">
                       ${ev.tier} (${ev.consensusVotes}/15)
                     </span>
                   </div>
                 </div>
+
+                ${isLive ? `
+                  <div class="mt-3 flex items-center justify-between rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wide text-rose-300">Live match</span>
+                    <span class="text-sm font-black text-white">${m.liveScore || 'Score unavailable'}</span>
+                  </div>
+                ` : ''}
 
                 <!-- Matchup & Pick Box -->
                 <div class="mt-3.5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -2103,6 +2177,7 @@
       crossCheckVerifiedSerieAFixture();
       syncVerifiedResults(false);
       window.setInterval(() => syncVerifiedResults(false), 90000);
+      window.setInterval(renderDailyFixtureHeader, 1000);
     };
   </script>
 </body>
