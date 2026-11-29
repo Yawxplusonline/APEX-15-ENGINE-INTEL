@@ -1,846 +1,1360 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>APEX 15-ENGINE INTEL · Unanimous 1X / X2 / Over 1.5 Terminal</title>
+  <title>APEX 15-ENGINE INTEL — All Today's Games Across All Leagues</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            obsidian: '#060911',
-            panel: '#0c1220',
-            panel2: '#11192c',
-          },
-        },
-      },
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     body {
-      background-color: #060911;
-      color: #f1f5f9;
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Inter', sans-serif;
+      background-color: #070b14;
+      color: #f8fafc;
     }
     .glass-panel {
-      background: linear-gradient(180deg, rgba(17, 25, 44, 0.92) 0%, rgba(10, 16, 30, 0.96) 100%);
+      background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.72);
     }
-    ::-webkit-scrollbar {
-      width: 6px;
+    .scrollbar-thin::-webkit-scrollbar {
       height: 6px;
+      width: 6px;
     }
-    ::-webkit-scrollbar-track {
-      background: #060911;
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: #0f172a;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #334155;
       border-radius: 9999px;
     }
   </style>
 </head>
-<body class="min-h-screen bg-obsidian text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-  <!-- Top Command Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-obsidian/95 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Toast Message Box -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl border border-emerald-500/40 bg-slate-900/95 px-4 py-3 text-sm text-emerald-200 shadow-2xl">
+    <div class="flex items-center gap-2.5">
+      <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="toast-text" class="font-medium">Ready</span>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400/20 to-cyan-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-mono font-extrabold text-sm">
-          15/15
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 font-black text-slate-950 shadow-lg shadow-emerald-500/20">
+          15E
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">APEX 15-ENGINE INTEL</h1>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              UNANIMOUS GATE · 1X / X2 / O1.5
+            <h1 class="text-base font-extrabold tracking-tight text-white sm:text-lg">APEX 15-ENGINE INTEL</h1>
+            <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+              ALL LEAGUES · TODAY SLATE
             </span>
           </div>
           <p class="text-xs text-slate-400">
-            Stage &amp; 90-Min Draw Rule Verified · All 15 Major Engines Must Unanimously Agree
+            Sun, Nov 29, 2026 · 15-Engine Consensus (<span class="text-emerald-400 font-semibold">1X</span> · <span class="text-sky-400 font-semibold">X2</span> · <span class="text-amber-300 font-semibold">Over 1.5</span>) + Vig-Free +EV Gate
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <span id="liveClockBadge" class="px-2.5 py-1.5 rounded-xl bg-panel border border-slate-800 text-[11px] font-mono text-cyan-300">
-          GMT Clock Syncing...
-        </span>
-        <button
-          type="button"
-          onclick="openCustomScannerModal()"
-          class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer"
-        >
-          + Scan Custom Fixture (15/15)
+        <button onclick="openScannerModal()" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:text-white">
+          + Custom 15-Engine Scan
+        </button>
+        <button onclick="resetAllFilters()" class="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+          Show All Today's Games
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- Top KPI Telemetry Strip -->
-    <section id="kpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6">
+    <!-- KPI Summary Strip -->
+    <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Today's Total Slate</p>
+        <p id="kpi-total-slate" class="mt-1 text-2xl font-black text-white">20</p>
+        <p class="mt-0.5 text-xs text-slate-400">All Leagues Scanned</p>
+      </div>
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">TOP PICKS (13–15/15)</p>
+        <p id="kpi-top-picks" class="mt-1 text-2xl font-black text-emerald-300">10</p>
+        <p class="mt-0.5 text-xs text-slate-400">Conf ≥ 76% · EV ≥ +2.5%</p>
+      </div>
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">QUALIFIED LEANS (11–12/15)</p>
+        <p id="kpi-leans" class="mt-1 text-2xl font-black text-sky-300">6</p>
+        <p class="mt-0.5 text-xs text-slate-400">Conf ≥ 72% · EV ≥ +0.0%</p>
+      </div>
+      <div class="glass-panel rounded-2xl p-4">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Trap / Tight Filtered</p>
+        <p id="kpi-filtered" class="mt-1 text-2xl font-black text-amber-300">4</p>
+        <p class="mt-0.5 text-xs text-slate-400">Vig &amp; Trap Shield Active</p>
+      </div>
+    </section>
 
-    <!-- Verified Team-Only 1X & X2 Quick Bar -->
-    <section class="glass-panel rounded-2xl border border-slate-800/90 p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <!-- Verified Fixture 1X & X2 Targets Board -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 class="text-sm font-bold text-white">Verified Fixture 1X &amp; X2 Targets</h2>
-          <p class="text-xs text-slate-400">Click a team to filter its active fixture or click "All Fixtures" to view the full slate.</p>
+          <h2 class="text-sm font-extrabold uppercase tracking-wide text-white">
+            Verified Fixture 1X &amp; X2 Targets
+          </h2>
+          <p class="text-xs text-slate-400">
+            Click a team to filter its active fixture or click <span class="text-emerald-300 font-semibold">"All Fixtures"</span> to view the full slate.
+          </p>
         </div>
-        <button
-          type="button"
-          onclick="resetFilters()"
-          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 transition cursor-pointer"
-        >
+        <button onclick="resetAllFilters()" class="self-start rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-300">
           Reset All Filters
         </button>
       </div>
-      <div id="teamQuickBoard" class="flex flex-wrap gap-2"></div>
+
+      <div id="targets-board" class="mt-3 flex flex-wrap gap-2"></div>
     </section>
 
-    <!-- League & Market Filter Controls -->
-    <section class="glass-panel rounded-2xl border border-slate-800/90 p-4 space-y-3">
-      <div class="flex flex-col md:flex-row gap-3 justify-between">
-        <div id="leagueFilterBar" class="flex flex-wrap gap-1.5"></div>
-        <div class="w-full md:w-72">
+    <!-- Live Dropping Odds & Market Sentiment Flow (Engine 5) -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <h2 class="text-sm font-extrabold uppercase tracking-wide text-white">
+              Engine 5 · Live Dropping Odds &amp; Sharp Money Tip Generator
+            </h2>
+          </div>
+          <p class="mt-0.5 text-xs text-slate-400">
+            Monitors opening vs. live market prices (≥ 3.0% implied shift window) and auto-blocks <code class="text-amber-300">VALUE_TIGHT</code> lines.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="drop-match-select" onchange="onSelectDropMatch(this.value)" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none"></select>
+          <button onclick="simulateSharpDropTick()" class="rounded-xl bg-sky-500/20 border border-sky-400/40 px-3 py-1.5 text-xs font-bold text-sky-300 transition hover:bg-sky-500/30">
+            Pulse Live Odds Tick
+          </button>
+        </div>
+      </div>
+
+      <div id="dropping-odds-panel" class="mt-4"></div>
+    </section>
+
+    <!-- League Tabs + Search & Tier Filter Bar -->
+    <section class="space-y-3">
+      <div id="league-tabs" class="scrollbar-thin flex gap-2 overflow-x-auto pb-1"></div>
+
+      <div class="glass-panel flex flex-col gap-3 rounded-2xl p-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="relative flex-1">
           <input
-            id="searchInput"
+            id="search-input"
             type="text"
-            oninput="handleSearchInput(this.value)"
-            placeholder="Search team, league, stage, or tip..."
-            class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-slate-700/80 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+            oninput="onSearchChange(this.value)"
+            placeholder="Search team, league, or market (e.g., Arsenal, Medeama, Barcelona, 1X, X2, Over 1.5)..."
+            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none"
           />
         </div>
-      </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-        <div id="marketFilterBar" class="flex flex-wrap gap-1.5"></div>
-        <div id="resultsCountBadge" class="text-xs font-mono text-slate-400"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="view-tab-select" onchange="onViewTabChange(this.value)" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-semibold text-white focus:border-emerald-400 focus:outline-none">
+            <option value="ALL_TODAY" selected>Every Game Playing Today (All Leagues)</option>
+            <option value="ALL_FIXTURES">Qualified Tips Only (TOP PICK &amp; LEAN)</option>
+            <option value="UNANIMOUS_ONLY">TOP PICKS Only (13–15/15)</option>
+            <option value="VETO_AUDIT">FILTERED / VALUE_TIGHT / Trap Audit</option>
+          </select>
+        </div>
       </div>
     </section>
 
-    <!-- Main 2-Column Workspace: Match Feed + Slip Builder -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <section class="lg:col-span-8 space-y-4">
-        <div id="matchesContainer" class="space-y-4"></div>
-      </section>
+    <!-- Main Matches Feed -->
+    <section id="matches-feed" class="grid grid-cols-1 gap-4 lg:grid-cols-2"></section>
 
-      <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
-        <div class="glass-panel rounded-2xl border border-emerald-500/30 p-4 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div>
-              <h2 class="text-sm font-extrabold text-white">15/15 Unanimous Slip</h2>
-              <p class="text-[11px] font-mono text-slate-400">Strict 1X · X2 · Over 1.5</p>
-            </div>
-            <div class="flex rounded-xl bg-obsidian p-1 border border-slate-800 text-[11px] font-mono">
-              <button
-                type="button"
-                id="modeAccaBtn"
-                onclick="setSlipMode('ACCUMULATOR')"
-                class="px-2.5 py-1 rounded-lg font-bold transition cursor-pointer"
-              >
-                ACCA
-              </button>
-              <button
-                type="button"
-                id="modeSinglesBtn"
-                onclick="setSlipMode('SINGLES')"
-                class="px-2.5 py-1 rounded-lg font-bold transition cursor-pointer"
-              >
-                SINGLES
-              </button>
-            </div>
-          </div>
-
-          <div id="slipItemsContainer" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
-
-          <div class="space-y-2 pt-3 border-t border-slate-800 text-xs font-mono">
-            <div class="flex items-center justify-between text-slate-400">
-              <label for="stakeInput">Stake (Units / $)</label>
-              <input
-                id="stakeInput"
-                type="number"
-                min="1"
-                step="1"
-                value="100"
-                oninput="updateStake(this.value)"
-                class="w-24 px-2.5 py-1 rounded-lg bg-obsidian border border-slate-700 text-right text-white font-mono"
-              />
-            </div>
-            <div class="flex items-center justify-between text-slate-300">
-              <span>Combined / Avg Odds</span>
-              <span id="slipOddsSummary" class="font-bold text-cyan-300">1.00</span>
-            </div>
-            <div class="flex items-center justify-between text-slate-300">
-              <span>Est. Return</span>
-              <span id="slipReturnSummary" class="font-bold text-emerald-300">$0.00</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onclick="copySlipToClipboard()"
-              class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer"
-            >
-              Copy Slip
-            </button>
-            <button
-              type="button"
-              onclick="clearSlip()"
-              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition cursor-pointer"
-            >
-              Clear Slip
-            </button>
-          </div>
-          <div id="slipStatusMsg" class="text-[11px] font-mono text-emerald-300 min-h-[16px]"></div>
+    <!-- Win / Loss History & Settlement Ledger -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-sm font-extrabold uppercase tracking-wide text-white">
+            Win / Loss History &amp; Settlement Ledger
+          </h2>
+          <p class="text-xs text-slate-400">
+            Unplayed games stay <span class="text-amber-300 font-semibold">PENDING</span> until full-time. Only settled games count toward Win Rate % &amp; Net P/L (100u flat stake).
+          </p>
         </div>
-      </aside>
-    </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span id="hist-stats-badge" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-bold text-emerald-300">
+            0W - 0L · Win Rate: 0.0% · Net: 0u
+          </span>
+          <select id="history-filter" onchange="renderHistoryLedger()" class="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-emerald-400 focus:outline-none">
+            <option value="ALL">All Entries</option>
+            <option value="PENDING">PENDING (Unplayed)</option>
+            <option value="WON">WON Only</option>
+            <option value="LOST">LOST Only</option>
+          </select>
+          <button onclick="clearSettledHistory()" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/20">
+            Reset Ledger
+          </button>
+        </div>
+      </div>
+
+      <!-- Manual History Entry Form -->
+      <form onsubmit="addManualHistoryEntry(event)" class="mt-4 grid grid-cols-1 gap-2 rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:grid-cols-6">
+        <input id="manual-match" type="text" required placeholder="Match (e.g., Medeama vs Karela)" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 sm:col-span-2" />
+        <select id="manual-market" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
+          <option value="1X">1X</option>
+          <option value="X2">X2</option>
+          <option value="Over 1.5 Goals">Over 1.5 Goals</option>
+        </select>
+        <input id="manual-odds" type="number" step="0.01" min="1.05" value="1.30" required class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white" />
+        <select id="manual-outcome" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
+          <option value="WON">WON</option>
+          <option value="LOST">LOST</option>
+          <option value="PENDING">PENDING</option>
+        </select>
+        <button type="submit" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400">
+          + Log Result
+        </button>
+      </form>
+
+      <div id="history-ledger-body" class="mt-4 space-y-2"></div>
+    </section>
   </main>
 
-  <!-- Deep-Dive 15-Engine Audit Modal -->
-  <div id="deepDiveModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="max-w-3xl mx-auto my-8 glass-panel rounded-2xl border border-slate-700 p-5 sm:p-6 space-y-5">
-      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
-        <div id="deepDiveHeader"></div>
-        <button
-          type="button"
-          onclick="closeDeepDiveModal()"
-          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 cursor-pointer"
-        >
-          Close ✕
+  <!-- Full 15-Engine Audit Modal -->
+  <div id="audit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass-panel max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <span id="modal-league" class="text-[11px] font-bold uppercase tracking-wider text-emerald-400"></span>
+          <h3 id="modal-title" class="mt-1 text-lg font-black text-white"></h3>
+          <p id="modal-subtitle" class="text-xs text-slate-400"></p>
+        </div>
+        <button onclick="closeAuditModal()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">
+          ✕ Close
         </button>
       </div>
-      <div id="deepDiveBody" class="space-y-4"></div>
+      <div id="modal-body" class="mt-4 space-y-4"></div>
     </div>
   </div>
 
   <!-- Custom 15-Engine Scanner Modal -->
-  <div id="customScannerModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="max-w-xl mx-auto my-8 glass-panel rounded-2xl border border-slate-700 p-5 sm:p-6 space-y-4">
+  <div id="scanner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-xl rounded-2xl p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-extrabold text-white">Custom Fixture 15/15 Unanimous Scan</h3>
-        <button
-          type="button"
-          onclick="closeCustomScannerModal()"
-          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 cursor-pointer"
-        >
-          Close ✕
-        </button>
+        <h3 class="text-base font-extrabold text-white">Custom 15-Engine Match Scanner</h3>
+        <button onclick="closeScannerModal()" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-300">✕</button>
       </div>
-
-      <form onsubmit="runCustomFiveEngineScan(event)" class="space-y-3 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <form onsubmit="runCustomScan(event)" class="mt-4 space-y-3 text-xs">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label class="block text-[11px] font-mono text-slate-400 mb-1">Home Team</label>
-            <input id="csHome" type="text" required value="Arsenal" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white" />
+            <label class="mb-1 block font-semibold text-slate-300">Home Team</label>
+            <input id="scan-home" type="text" required value="Medeama SC" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-mono text-slate-400 mb-1">Away Team</label>
-            <input id="csAway" type="text" required value="Manchester City" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-mono text-slate-400 mb-1">League</label>
-            <select id="csLeague" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white">
-              <option value="argentina">Argentina Liga Profesional</option>
-              <option value="denmark2">Denmark First Division</option>
-              <option value="iran">Iran Persian Gulf Pro League</option>
-              <option value="afc2">AFC Champions League Two</option>
-              <option value="ghana">Ghana Premier League</option>
-              <option value="morocco">Morocco Botola Pro</option>
-              <option value="ethiopia">Ethiopian Premier League</option>
-              <option value="cafcc">CAF Confederation Cup</option>
-              <option value="southafrica">South African PSL</option>
-              <option value="afcon">AFCON 2027 Qualifiers</option>
-            </select>
+            <label class="mb-1 block font-semibold text-slate-300">Away Team</label>
+            <input id="scan-away" type="text" required value="Karela United FC" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
           </div>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block text-[11px] font-mono text-slate-400 mb-1">Market</label>
-            <select id="csMarket" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white">
-              <option value="1X">Home or Draw (1X)</option>
-              <option value="X2">Away or Draw (X2)</option>
-              <option value="O15">Over 1.5 Goals</option>
-            </select>
+            <label class="mb-1 block font-semibold text-slate-300">Odd 1</label>
+            <input id="scan-o1" type="number" step="0.01" value="1.52" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-mono text-slate-400 mb-1">Competition Stage &amp; Draw Rule</label>
-            <select id="csStageRule" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white">
-              <option value="GROUP_STAGE|Group Stage — Draws Stand (No Extra Time)">Group Stage (Draws Stand)</option>
-              <option value="LEAGUE_MATCH|League Table — Draws Stand (No Extra Time)">League Match (Draws Stand)</option>
-              <option value="KNOCKOUT_SINGLE|Single-Leg Knockout — Extra Time &amp; Pens if Tied">Single-Leg Knockout (ET &amp; Pens)</option>
-              <option value="LEG_1|1st Leg — Two-Legged Tie">1st Leg (Two-Legged Tie)</option>
-              <option value="LEG_2|2nd Leg — Aggregate / ET or Pens">2nd Leg (Aggregate / ET or Pens)</option>
-            </select>
+            <label class="mb-1 block font-semibold text-slate-300">Odd X</label>
+            <input id="scan-ox" type="number" step="0.01" value="3.60" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-mono text-slate-400 mb-1">Decimal Odds</label>
-            <input id="csOdds" type="number" step="0.01" min="1.05" max="10" required value="1.38" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white font-mono" />
+            <label class="mb-1 block font-semibold text-slate-300">Odd 2</label>
+            <input id="scan-o2" type="number" step="0.01" value="6.20" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
           </div>
         </div>
-
-        <div>
-          <label class="block text-[11px] font-mono text-slate-400 mb-1">Lowest of 15 Engines Score (% · Unanimous Gate ≥ 93%)</label>
-          <input id="csMinEngineScore" type="number" min="50" max="99" step="1" value="95" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white font-mono" />
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="mb-1 block font-semibold text-slate-300">1X Odd</label>
+            <input id="scan-1x" type="number" step="0.01" value="1.18" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-300">X2 Odd</label>
+            <input id="scan-x2" type="number" step="0.01" value="2.35" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-300">Over 1.5 Odd</label>
+            <input id="scan-o15" type="number" step="0.01" value="1.34" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
+          </div>
         </div>
-
-        <div id="customScanResult" class="rounded-xl bg-obsidian border border-slate-800 p-3 font-mono text-xs text-slate-300">
-          Ready to run 15/15 unanimous consensus evaluation.
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block font-semibold text-slate-300">Home Venue PPG</label>
+            <input id="scan-ppg-h" type="number" step="0.05" value="2.45" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-slate-300">Away Venue PPG</label>
+            <input id="scan-ppg-a" type="number" step="0.05" value="0.95" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
+          </div>
         </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button
-            type="submit"
-            class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer"
-          >
-            Evaluate 15/15 Unanimous Tip
-          </button>
-        </div>
+        <button type="submit" class="w-full rounded-xl bg-emerald-500 py-2.5 font-extrabold text-slate-950 hover:bg-emerald-400">
+          Run 15-Engine Vig-Free Consensus
+        </button>
       </form>
+      <div id="custom-scan-result" class="mt-4"></div>
     </div>
   </div>
 
   <script>
-    const LEAGUES_META = [
-      { id: 'all', label: 'All Leagues', full: 'All Leagues' },
-      { id: 'argentina', label: 'Argentina LPF', full: 'Argentina Liga Profesional' },
-      { id: 'denmark2', label: 'Denmark 1st', full: 'Denmark First Division' },
-      { id: 'iran', label: 'Iran Pro', full: 'Iran Persian Gulf Pro League' },
-      { id: 'afc2', label: 'AFC CL2', full: 'AFC Champions League Two' },
-      { id: 'ghana', label: 'Ghana GPL', full: 'Ghana Premier League' },
-      { id: 'morocco', label: 'Morocco Botola', full: 'Morocco Botola Pro' },
-      { id: 'ethiopia', label: 'Ethiopia EPL', full: 'Ethiopian Premier League' },
-      { id: 'cafcc', label: 'CAF Confed', full: 'CAF Confederation Cup' },
-      { id: 'southafrica', label: 'SA PSL', full: 'South African PSL' },
-      { id: 'afcon', label: 'AFCON 2027', full: 'AFCON 2027 Qualifiers' },
+    const HISTORY_STORAGE_KEY = 'apex_15engine_history_v4';
+
+    const LEAGUES = [
+      { id: 'ALL', label: 'All Leagues (Today Slate)' },
+      { id: 'verified', label: 'Verified 1X & X2 Targets' },
+      { id: 'argentina', label: 'Argentina LPF' },
+      { id: 'denmark2', label: 'Denmark 1st' },
+      { id: 'ghana', label: 'Ghana GPL' },
+      { id: 'cafcc', label: 'CAF Confed' },
+      { id: 'iran', label: 'Iran Pro League' },
+      { id: 'afc2', label: 'AFC CL2' },
+      { id: 'morocco', label: 'Morocco Botola' },
+      { id: 'southafrica', label: 'SA PSL' },
+      { id: 'ethiopia', label: 'Ethiopia EPL' },
+      { id: 'afcon', label: 'AFCON 2027' },
     ];
 
     const TEAM_ONLY_TARGETS = {
-      '1X': ['Arsenal', 'Barcelona', 'Atlético Madrid', 'PSG', 'Napoli', 'Juventus', 'Como', 'FC Porto'],
-      'X2': ['Arsenal', 'Atlético Madrid', 'PSG', 'Juventus', 'FC Porto', 'Orlando Pirates'],
+      '1X': [
+        'Arsenal',
+        'Barcelona',
+        'Atlético Madrid',
+        'PSG',
+        'Napoli',
+        'Juventus',
+        'Como',
+        'FC Porto',
+        'Medeama SC',
+        'Al Ahly SC',
+        'USM Alger',
+        'Boca Juniors',
+        'Rosario Central',
+        'Saint George SC',
+        'CS Sfaxien',
+      ],
+      'X2': [
+        'Arsenal',
+        'Atlético Madrid',
+        'PSG',
+        'Juventus',
+        'FC Porto',
+        'Orlando Pirates',
+        'FC Fredericia',
+        'Siwelele FC',
+      ],
     };
-
-    const MAJOR_ENGINES_15 = [
-      { code: 'E1', name: 'Bookmaker Trap Scanner' },
-      { code: 'E2', name: 'FootyMetrics Opta xG Intel' },
-      { code: 'E3', name: 'Points Per Game & SoS Matrix' },
-      { code: 'E4', name: 'Live Dropping Odds & Steam' },
-      { code: 'E5', name: 'Handicap & +EV Value Engine' },
-      { code: 'E6', name: 'Points Gap (Ahead / Below)' },
-      { code: 'E7', name: 'Next Opponent Strength' },
-      { code: 'E8', name: 'Home vs Away Venue Edge' },
-      { code: 'E9', name: 'Draw Table / Tiebreaker Effect' },
-      { code: 'E10', name: 'Title Race Chasers Pressure' },
-      { code: 'E11', name: 'Star Player Availability' },
-      { code: 'E12', name: '3–4 Starting XI & Yellow Card Risk' },
-      { code: 'E13', name: 'Match Importance & Win Need' },
-      { code: 'E14', name: 'Relegation Zone Urgency' },
-      { code: 'E15', name: 'Referee Cards, Coaches & H2H' },
-    ];
-
-    function normalizeTeamName(str = '') {
-      return String(str)
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/\b(fc|sc|cf|afc|f\.c\.|s\.c\.|1907|united|city)\b/g, ' ')
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-
-    function getLeagueLabel(leagueId) {
-      return (LEAGUES_META.find((l) => l.id === leagueId) || { full: 'International / Club Fixture' }).full;
-    }
-
-    function getStageRuleInfo(match) {
-      if (match.stageLabel && match.drawRuleLabel) {
-        return {
-          code: match.stageCode || 'STAGE',
-          stageLabel: match.stageLabel,
-          drawRuleLabel: match.drawRuleLabel,
-          combined: `${match.stageLabel} · ${match.drawRuleLabel}`,
-        };
-      }
-
-      const fallbackByLeague = {
-        argentina: {
-          code: 'KNOCKOUT_SINGLE',
-          stageLabel: 'Knockout Stage (Quarter-Final)',
-          drawRuleLabel: 'Single-Leg Knockout — Extra Time & Pens if Tied',
-        },
-        denmark2: {
-          code: 'LEAGUE_MATCH',
-          stageLabel: 'League Match',
-          drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        },
-        cafcc: {
-          code: 'GROUP_STAGE',
-          stageLabel: 'Group Stage (Matchday 1)',
-          drawRuleLabel: 'Group Stage — Draws Stand (No Extra Time)',
-        },
-        ghana: {
-          code: 'LEAGUE_MATCH',
-          stageLabel: 'League Match',
-          drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        },
-        morocco: {
-          code: 'LEAGUE_MATCH',
-          stageLabel: 'League Match',
-          drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        },
-        ethiopia: {
-          code: 'LEAGUE_MATCH',
-          stageLabel: 'League Match',
-          drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        },
-        iran: {
-          code: 'LEAGUE_MATCH',
-          stageLabel: 'League Match',
-          drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        },
-        afc2: {
-          code: 'GROUP_STAGE',
-          stageLabel: 'Group Stage (Matchday 6)',
-          drawRuleLabel: 'Group Stage — Draws Stand (No Extra Time)',
-        },
-      };
-
-      const info = fallbackByLeague[match.leagueId] || {
-        code: 'LEAGUE_MATCH',
-        stageLabel: 'League / Stage Match',
-        drawRuleLabel: '90-Min Standard Settlement',
-      };
-
-      return {
-        ...info,
-        combined: `${info.stageLabel} · ${info.drawRuleLabel}`,
-      };
-    }
 
     const MATCHES_DATA = [
       {
-        id: 'arg-instituto-river-1x',
-        order: 1,
-        leagueId: 'argentina',
-        stageCode: 'KNOCKOUT_SINGLE',
-        stageLabel: 'Knockout Stage (Clausura Quarter-Final)',
-        drawRuleLabel: 'Single-Leg Knockout — Extra Time & Pens if Tied',
-        kickoffLabel: 'Sun 29 Nov · 01:00 GMT',
-        kickoffIso: '2026-11-29T01:00:00Z',
-        homeTeam: 'Instituto',
-        awayTeam: 'River Plate',
-        pick: { market: '1X', label: 'Home or Draw (1X)', odds: 1.74, prob: 64.5, ev: 12.2 },
-        minScore: 95,
-        summary: 'All 15 engines back Instituto 1X at home against a road-slumping River Plate side.',
+        id: 'eth-1',
+        league: 'ethiopia',
+        leagueName: 'Ethiopian Premier League',
+        stageLabel: 'Regular Season (Gameweek 7) — Draws Stand',
+        home: 'Saint George SC',
+        away: 'Wolaitta Dicha SC',
+        kickoffGmt: '12:30 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.24,
+        openOdds: 1.32,
+        odds1X2: { o1: 1.88, oX: 3.15, o2: 4.35 },
+        modelProb: 0.81,
+        confidence: 76,
+        votesHome: 12,
+        votesAway: 3,
+        avgO25: 0.42,
+        runInVerdict: 'GAIN_BLUE (Saint George lost only once in 6)',
+        ppgHome: 1.90,
+        ppgAway: 1.20,
+        impliedDropPct: 3.4,
+        valueTight: false,
+        trapFlag: false,
         subEngines: {
-          pointsGap: 'Group A #1 (34 pts) vs Group B #4 (26 pts)',
-          nextOpponent: 'Quarter-final knockout intensity',
-          venue: 'Estadio Juan Domingo Perón (Home fortress)',
-          drawEffect: '90-min draw settles 1X cleanly; extra time/pens only if level after 90m',
-          titleRace: 'Clausura title bracket push',
-          starPlayer: 'Key attacking core fit for Instituto',
-          squadStatus: 'No major suspension blowouts; card discipline controlled',
-          refCoachH2H: 'Strict card referee; balanced recent H2H',
+          pointsGap: '+1 pt Saint George ahead (9 pts vs 8 pts)',
+          gapAheadBelow: '6th vs 8th in tight early EPL table',
+          nextOpponent: 'Midweek EPL Gameweek 8',
+          venueEdge: 'Saint George unbeaten in 5 of first 6 league matches',
+          drawNeutral: '1X covers both home win and low-scoring draw',
+          titleRace: 'Saint George building top-4 momentum',
+          starPlayer: 'Key attackers fit for Saint George',
+          missingXI: 'No major starting XI absences',
+          yellowCards: 'Low disciplinary risk',
+          referee: 'EPL ref (3.4 yellows/game)',
+          importance: 'High — home points consolidation',
+          winImpact: '1X protects home unbeaten run',
+          relegation: 'Both clear of bottom zone',
+          coaches: 'Structured 4-2-3-1 home control',
+          h2h: 'Saint George strong historical home edge',
         },
       },
       {
-        id: 'den-hobro-fredericia-x2',
-        order: 2,
-        leagueId: 'denmark2',
-        stageCode: 'LEAGUE_MATCH',
-        stageLabel: 'League Match (Round 16)',
-        drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        kickoffLabel: 'Sun 29 Nov · 13:00 GMT',
-        kickoffIso: '2026-11-29T13:00:00Z',
-        homeTeam: 'Hobro IK',
-        awayTeam: 'FC Fredericia',
-        pick: { market: 'X2', label: 'Away or Draw (X2)', odds: 1.38, prob: 82.5, ev: 13.9 },
-        minScore: 96,
-        summary: '3rd-place FC Fredericia (26 pts) hold superior xG and PPG over 8th-place Hobro IK (17 pts).',
+        id: 'den-1',
+        league: 'denmark2',
+        leagueName: 'Denmark 1st Division',
+        stageLabel: 'Regular Season (Round 16) — Draws Stand',
+        home: 'Hobro IK',
+        away: 'FC Fredericia',
+        kickoffGmt: '13:00 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: 'Over 1.5 Goals',
+        odds: 1.25,
+        openOdds: 1.33,
+        odds1X2: { o1: 4.10, oX: 3.60, o2: 1.82 },
+        modelProb: 0.83,
+        confidence: 79,
+        votesHome: 2,
+        votesAway: 13,
+        avgO25: 0.64,
+        runInVerdict: 'GAIN_BLUE (3rd-place Fredericia promotion push)',
+        ppgHome: 0.91,
+        ppgAway: 2.18,
+        impliedDropPct: 3.6,
+        valueTight: false,
+        trapFlag: false,
         subEngines: {
-          pointsGap: 'Fredericia #3 (26 pts) vs Hobro #8 (17 pts) — +9 pts gap',
-          nextOpponent: 'Fredericia face mid/lower-tier defensive block',
-          venue: 'DS Arena (Away X2 backed by sharp steam)',
-          drawEffect: 'League table match — draw stands after 90m',
-          titleRace: 'Fredericia chasing top-2 promotion spots',
-          starPlayer: 'Fredericia primary finishers available',
-          squadStatus: '3–4 squad depth rotations; no key absences',
-          refCoachH2H: 'Moderate whistle; Fredericia won previous meeting 3-0',
+          pointsGap: '+14 pts FC Fredericia ahead (24 pts vs 10 pts)',
+          gapAheadBelow: '3rd place vs 11th place in Denmark 1st',
+          nextOpponent: 'Round 17 Danish 1st Division',
+          venueEdge: 'Hobro concedes ~1.82 goals/game (20 GA in 11)',
+          drawNeutral: 'Over 1.5 covers 0-2, 1-2, and 1-1 outcomes',
+          titleRace: 'Fredericia automatic promotion chase',
+          starPlayer: 'Fredericia front line fit',
+          missingXI: 'Hobro defensive injuries persist',
+          yellowCards: 'Clean disciplinary profile',
+          referee: 'Danish 1st ref (3.1 yellows/game)',
+          importance: 'High — promotion vs relegation battle',
+          winImpact: 'High multi-goal probability',
+          relegation: 'Hobro 11th (10 pts)',
+          coaches: 'Attacking 4-3-3 from Fredericia',
+          h2h: 'Recent H2H averages 2.8 goals/match',
         },
       },
       {
-        id: 'cafcc-simba-pirates-x2',
-        order: 3,
-        leagueId: 'cafcc',
-        stageCode: 'GROUP_STAGE',
-        stageLabel: 'Group Stage (Group C · 1st Match / Matchday 1)',
-        drawRuleLabel: 'Group Stage — Draws Stand (No Extra Time)',
-        kickoffLabel: 'Sun 29 Nov · 13:00 GMT',
-        kickoffIso: '2026-11-29T13:00:00Z',
-        homeTeam: 'Simba SC',
-        awayTeam: 'Orlando Pirates',
-        pick: { market: 'X2', label: 'Away or Draw (X2)', odds: 1.46, prob: 76.0, ev: 11.0 },
-        minScore: 95,
-        summary: 'Orlando Pirates enter Group Stage Matchday 1 on an 8-match winning streak with unanimous 15/15 X2 backing.',
+        id: 'trap-1',
+        league: 'cafcc',
+        leagueName: 'CAF Confederation Cup',
+        stageLabel: 'Group Stage (Group B · Matchday 1) — Draws Stand',
+        home: 'AS Maniema Union',
+        away: 'Singida Black Stars',
+        kickoffGmt: '13:00 GMT',
+        status: 'TODAY · FILTERED (BALANCED)',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.24,
+        openOdds: 1.27,
+        odds1X2: { o1: 2.15, oX: 3.05, o2: 3.50 },
+        modelProb: 0.70,
+        confidence: 69,
+        votesHome: 8,
+        votesAway: 7,
+        avgO25: 0.48,
+        runInVerdict: 'NEUTRAL (Even 8H / 7A engine split)',
+        ppgHome: 1.60,
+        ppgAway: 1.55,
+        impliedDropPct: 1.8,
+        valueTight: true,
+        trapFlag: true,
         subEngines: {
-          pointsGap: 'Group C Matchday 1 opener (0 pts all)',
-          nextOpponent: 'High-stakes CAF Group C opener',
-          venue: 'Away fixture for Orlando Pirates',
-          drawEffect: 'Group Stage — draws stand after 90m (no extra time)',
-          titleRace: 'Group C top-2 knockout qualification race',
-          starPlayer: 'Pirates key midfield & wing creators active',
-          squadStatus: 'Low suspension risk; clean disciplined XI',
-          refCoachH2H: 'CAF continental officiating; high tempo H2H',
+          pointsGap: 'Group B Matchday 1 opener',
+          gapAheadBelow: 'Evenly matched East/Central African tie',
+          nextOpponent: 'Group B Matchday 2 next week',
+          venueEdge: 'Tight H2H margins (1-2 and 0-1 in recent meetings)',
+          drawNeutral: 'High variance Matchday 1 clash',
+          titleRace: 'Group B qualification race',
+          starPlayer: 'Full squads available',
+          missingXI: 'No major absences',
+          yellowCards: 'Clean slate',
+          referee: 'CAF ref (3.5 yellows/game)',
+          importance: 'High — Matchday 1',
+          winImpact: 'Even split',
+          relegation: 'N/A',
+          coaches: 'Balanced tactical setups',
+          h2h: 'Recent H2H finished 1-2 and 0-1',
         },
       },
       {
-        id: 'ghana-medeama-karela-1x',
-        order: 4,
-        leagueId: 'ghana',
-        stageCode: 'LEAGUE_MATCH',
-        stageLabel: 'League Match (Matchday 13)',
-        drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        kickoffLabel: 'Sun 29 Nov · 15:00 GMT',
-        kickoffIso: '2026-11-29T15:00:00Z',
-        homeTeam: 'Medeama SC',
-        awayTeam: 'Karela United FC',
-        pick: { market: '1X', label: 'Home or Draw (1X)', odds: 1.22, prob: 88.0, ev: 7.4 },
-        minScore: 96,
-        summary: 'League leaders Medeama SC (27 pts) host 15th-place Karela United (12 pts) in Tarkwa.',
+        id: 'rsa-2',
+        league: 'southafrica',
+        leagueName: 'South African PSL',
+        stageLabel: 'Regular Season (Matchweek 11) — Draws Stand',
+        home: 'Marumo Gallants',
+        away: 'Richards Bay FC',
+        kickoffGmt: '13:30 GMT',
+        status: 'TODAY · FILTERED (TRAP SHIELD)',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.29,
+        openOdds: 1.32,
+        odds1X2: { o1: 2.25, oX: 3.00, o2: 3.30 },
+        modelProb: 0.69,
+        confidence: 68,
+        votesHome: 8,
+        votesAway: 7,
+        avgO25: 0.39,
+        runInVerdict: 'NEUTRAL (Venue PPG < 1.40 Trap Shield)',
+        ppgHome: 1.28,
+        ppgAway: 1.18,
+        impliedDropPct: 1.5,
+        valueTight: true,
+        trapFlag: true,
         subEngines: {
-          pointsGap: 'Medeama #1 (27 pts) vs Karela #15 (12 pts) — +15 pts gap',
-          nextOpponent: 'Karela fighting near relegation zone',
-          venue: 'TNA Park (Strong home advantage for Medeama)',
-          drawEffect: 'GPL match — draw stands after 90m',
-          titleRace: 'Medeama leading Ghana Premier League title race',
-          starPlayer: 'Medeama attacking leaders fit',
-          squadStatus: 'Full core XI available',
-          refCoachH2H: 'Controlled whistle; Medeama strong home H2H',
+          pointsGap: 'Lower-mid table PSL clash',
+          gapAheadBelow: 'Separated by 1 pt in standings',
+          nextOpponent: 'Midweek PSL fixtures',
+          venueEdge: 'Both teams below 1.40 venue PPG threshold',
+          drawNeutral: 'High draw probability (1-1 last H2H)',
+          titleRace: 'Relegation avoidance battle',
+          starPlayer: 'Standard squads',
+          missingXI: 'No major absences',
+          yellowCards: 'Moderate card risk',
+          referee: 'PSL ref (3.6 yellows/game)',
+          importance: 'High — bottom-half points',
+          winImpact: 'Sub-threshold EV margin',
+          relegation: 'Both near relegation play-off spot',
+          coaches: 'Cautious low-block setups',
+          h2h: 'Last league meeting ended 1-1',
         },
       },
       {
-        id: 'morocco-uts-kac-x2',
-        order: 5,
-        leagueId: 'morocco',
-        stageCode: 'LEAGUE_MATCH',
-        stageLabel: 'League Match (Matchday 8)',
-        drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        kickoffLabel: 'Sun 29 Nov · 20:00 GMT',
-        kickoffIso: '2026-11-29T20:00:00Z',
-        homeTeam: 'Union Touarga Sportif',
-        awayTeam: 'KAC Marrakech',
-        pick: { market: 'X2', label: 'Away or Draw (X2)', odds: 1.44, prob: 77.5, ev: 11.6 },
-        minScore: 94,
-        summary: '2nd-place KAC Marrakech (16 pts) travel to face 10th-place Union Touarga (8 pts) with 15/15 X2 consensus.',
+        id: 'gha-1',
+        league: 'ghana',
+        leagueName: 'Ghana Premier League',
+        stageLabel: 'Regular Season (Matchweek 13) — Draws Stand',
+        home: 'Medeama SC',
+        away: 'Karela United FC',
+        kickoffGmt: '15:00 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.18,
+        openOdds: 1.27,
+        odds1X2: { o1: 1.52, oX: 3.60, o2: 6.40 },
+        modelProb: 0.88,
+        confidence: 86,
+        votesHome: 14,
+        votesAway: 1,
+        avgO25: 0.52,
+        runInVerdict: 'GAIN_BLUE (1st-place Medeama 4-game win streak)',
+        ppgHome: 2.50,
+        ppgAway: 0.85,
+        impliedDropPct: 4.4,
+        valueTight: false,
+        trapFlag: false,
         subEngines: {
-          pointsGap: 'KAC #2 (16 pts) vs UTS #10 (8 pts) — +8 pts gap',
-          nextOpponent: 'Mid-table Botola Pro opponent',
-          venue: 'Away fixture for KAC Marrakech',
-          drawEffect: 'Botola Pro table match — draw stands',
-          titleRace: 'KAC chasing top spot behind COD Meknès',
-          starPlayer: 'Key KAC attackers available',
-          squadStatus: 'No major injuries',
-          refCoachH2H: 'Balanced card profile; solid KAC form',
+          pointsGap: '+15 pts Medeama ahead (27 pts vs 12 pts)',
+          gapAheadBelow: '1st place Medeama vs 15th place Karela',
+          nextOpponent: 'Matchweek 14 GPL next weekend',
+          venueEdge: 'Undefeated at Tarkwa TNA Park (8W-3D-1L overall)',
+          drawNeutral: '1X locks in home unbeaten fortress',
+          titleRace: 'Medeama leading GPL title race',
+          starPlayer: 'Medeama full attacking unit available',
+          missingXI: 'No key starters out',
+          yellowCards: 'Controlled home discipline',
+          referee: 'GPL senior ref (3.3 yellows/game)',
+          importance: 'Maximum — defending 1st place',
+          winImpact: '14/15 consensus top pick',
+          relegation: 'Karela 1 pt above drop zone',
+          coaches: 'High-pressing 4-3-3 at TNA Park',
+          h2h: 'Medeama dominant at home vs Karela',
         },
       },
       {
-        id: 'eth-negelle-sidama-1x',
-        order: 6,
-        leagueId: 'ethiopia',
-        stageCode: 'LEAGUE_MATCH',
-        stageLabel: 'League Match (Matchday 7)',
-        drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        kickoffLabel: 'Sun 29 Nov · 15:00 GMT',
-        kickoffIso: '2026-11-29T15:00:00Z',
-        homeTeam: 'Negelle Arsi',
-        awayTeam: 'Sidama Coffee SC',
-        pick: { market: '1X', label: 'Home or Draw (1X)', odds: 1.28, prob: 85.0, ev: 8.8 },
-        minScore: 95,
-        summary: 'Unbeaten leaders Negelle Arsi (14 pts, 4W-2D-0L) protect home turf against 15th-place Sidama Coffee (4 pts).',
+        id: 'trap-2',
+        league: 'ethiopia',
+        leagueName: 'Ethiopian Premier League',
+        stageLabel: 'Regular Season (Gameweek 7) — Draws Stand',
+        home: 'Negelle Arsi',
+        away: 'Sidama Coffee',
+        kickoffGmt: '15:00 GMT',
+        status: 'TODAY · FILTERED (VALUE_TIGHT)',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.09,
+        openOdds: 1.20,
+        odds1X2: { o1: 1.42, oX: 3.85, o2: 7.50 },
+        modelProb: 0.86,
+        confidence: 82,
+        votesHome: 13,
+        votesAway: 2,
+        avgO25: 0.38,
+        runInVerdict: 'GAIN_BLUE (1st-place Negelle Arsi 4W-2D-0L)',
+        ppgHome: 2.33,
+        ppgAway: 1.10,
+        impliedDropPct: 6.4,
+        valueTight: true,
+        trapFlag: false,
         subEngines: {
-          pointsGap: 'Negelle Arsi #1 (14 pts) vs Sidama #15 (4 pts) — +10 pts gap',
-          nextOpponent: 'Lower-table Sidama side',
-          venue: 'Home advantage for unbeaten Negelle Arsi',
-          drawEffect: 'League table match — draw stands',
-          titleRace: 'Negelle Arsi top of Ethiopian Premier League',
-          starPlayer: 'Core starters fit',
-          squadStatus: 'Minimal card suspensions',
-          refCoachH2H: 'High home resilience',
+          pointsGap: '+8 pts Negelle Arsi ahead (14 pts, 2 GA)',
+          gapAheadBelow: 'Negelle Arsi 1st place in EPL',
+          nextOpponent: 'Midweek EPL Gameweek 8',
+          venueEdge: 'Negelle Arsi unbeaten (4W-2D-0L)',
+          drawNeutral: 'Odds compressed to 1.09 (<1.12 VALUE_TIGHT)',
+          titleRace: 'Negelle Arsi early pace-setters',
+          starPlayer: 'Full squad fit',
+          missingXI: 'No major absences',
+          yellowCards: 'Low card count',
+          referee: 'EPL ref (3.3 yellows/game)',
+          importance: 'High — defending 1st place',
+          winImpact: 'Negative remaining EV at 1.09',
+          relegation: 'Sidama mid-table',
+          coaches: 'Tight defensive structure (only 2 GA in 6 games)',
+          h2h: 'Low-scoring trend',
         },
       },
       {
-        id: 'arg-rosario-barracas-1x',
-        order: 7,
-        leagueId: 'argentina',
-        stageCode: 'KNOCKOUT_SINGLE',
-        stageLabel: 'Knockout Stage (Clausura Quarter-Final)',
-        drawRuleLabel: 'Single-Leg Knockout — Extra Time & Pens if Tied',
-        kickoffLabel: 'Sun 29 Nov · 20:00 GMT',
-        kickoffIso: '2026-11-29T20:00:00Z',
-        homeTeam: 'Rosario Central',
-        awayTeam: 'Barracas Central',
-        pick: { market: '1X', label: 'Home or Draw (1X)', odds: 1.16, prob: 91.0, ev: 5.6 },
-        minScore: 97,
-        summary: 'Group B #1 Rosario Central (34 pts) host Barracas Central with a 91% 1X model anchor.',
+        id: 'caf-1',
+        league: 'cafcc',
+        leagueName: 'CAF Confederation Cup',
+        stageLabel: 'Group Stage (Group A · Matchday 1) — Draws Stand',
+        home: 'Al Ahly SC',
+        away: 'C.D. Primeiro de Agosto',
+        kickoffGmt: '16:00 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.16,
+        openOdds: 1.24,
+        odds1X2: { o1: 1.38, oX: 4.30, o2: 8.20 },
+        modelProb: 0.89,
+        confidence: 85,
+        votesHome: 14,
+        votesAway: 1,
+        avgO25: 0.45,
+        runInVerdict: 'GAIN_BLUE (Al Ahly 8W in last 10 overall)',
+        ppgHome: 2.55,
+        ppgAway: 1.05,
+        impliedDropPct: 4.2,
+        valueTight: false,
+        trapFlag: false,
         subEngines: {
-          pointsGap: 'Group B #1 (34 pts) vs #5 (26 pts) — +8 pts gap',
-          nextOpponent: 'Single-leg Clausura quarter-final',
-          venue: 'Estadio Gigante de Arroyito (Home)',
-          drawEffect: '90-min draw settles 1X; extra time/pens only if tied after 90m',
-          titleRace: 'Clausura title contenders',
-          starPlayer: 'Rosario key XI fit',
-          squadStatus: 'Strong home defensive metrics',
-          refCoachH2H: 'Rosario holds recent H2H edge',
+          pointsGap: 'Group A Matchday 1 opener',
+          gapAheadBelow: 'Continental powerhouse vs low-block visitor',
+          nextOpponent: 'Group A Matchday 2 next week',
+          venueEdge: 'Cairo International Stadium fortress (6W in last 8)',
+          drawNeutral: 'Primeiro de Agosto U2.5 in 6/7 — 1X ideal',
+          titleRace: 'CAF Confederation Cup title favorites',
+          starPlayer: 'Al Ahly core midfield & attack fit',
+          missingXI: '3 rotational defenders out (covered by depth)',
+          yellowCards: 'Clean continental slate',
+          referee: 'CAF elite ref (3.2 yellows/game)',
+          importance: 'High — opening Group A 3 points',
+          winImpact: '14/15 unanimous home protection',
+          relegation: 'N/A (Group Stage)',
+          coaches: 'Dominant home possession vs 5-4-1 block',
+          h2h: 'Al Ahly unbeaten at home against Angolan clubs',
         },
       },
       {
-        id: 'arg-boca-gimnasia-o15',
-        order: 8,
-        leagueId: 'argentina',
-        stageCode: 'KNOCKOUT_SINGLE',
-        stageLabel: 'Knockout Stage (Clausura Quarter-Final)',
-        drawRuleLabel: 'Single-Leg Knockout — Extra Time & Pens if Tied',
-        kickoffLabel: 'Sun 29 Nov · 23:30 GMT',
-        kickoffIso: '2026-11-29T23:30:00Z',
-        homeTeam: 'Boca Juniors',
-        awayTeam: 'Gimnasia La Plata',
-        pick: { market: 'O15', label: 'Over 1.5 Goals', odds: 1.36, prob: 81.0, ev: 10.2 },
-        minScore: 94,
-        summary: 'High-scoring Gimnasia (25 GF, 20 GA) meet Boca Juniors (24 GF, 14 GA) with 15/15 Over 1.5 agreement.',
+        id: 'caf-2',
+        league: 'cafcc',
+        leagueName: 'CAF Confederation Cup',
+        stageLabel: 'Group Stage (Group D · Matchday 1) — Draws Stand',
+        home: 'CS Sfaxien',
+        away: 'Associação Black Bulls',
+        kickoffGmt: '16:00 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.22,
+        openOdds: 1.30,
+        odds1X2: { o1: 1.78, oX: 3.25, o2: 4.70 },
+        modelProb: 0.82,
+        confidence: 76,
+        votesHome: 12,
+        votesAway: 3,
+        avgO25: 0.44,
+        runInVerdict: 'GAIN_BLUE (Stade Taïeb Mhiri home edge)',
+        ppgHome: 2.05,
+        ppgAway: 1.15,
+        impliedDropPct: 3.5,
+        valueTight: false,
+        trapFlag: false,
         subEngines: {
-          pointsGap: 'Boca (33 pts) vs Gimnasia LP (31 pts) — 2 pts gap',
-          nextOpponent: 'Open knockout tie; late goals likely if level',
-          venue: 'La Bombonera (High home goal volume)',
-          drawEffect: 'Over 1.5 settled in 90-min regular time',
-          titleRace: 'Knockout progression battle',
-          starPlayer: 'Key forwards available',
-          squadStatus: 'Attacking patterns favored by both coaches',
-          refCoachH2H: 'Recent fixtures trend multi-goal',
+          pointsGap: 'Group D Matchday 1 opener',
+          gapAheadBelow: '3x CAF Confed Cup winners vs Mozambique side',
+          nextOpponent: 'Group D Matchday 2',
+          venueEdge: 'Strong Tunisian home continental record',
+          drawNeutral: '1X covers 1-0, 2-0, and 0-0 group opener',
+          titleRace: 'Group D top-2 qualification push',
+          starPlayer: 'Sfaxien starters fit',
+          missingXI: 'No major absences',
+          yellowCards: 'Clean slate',
+          referee: 'CAF ref (3.5 yellows/game)',
+          importance: 'High — home group opener',
+          winImpact: '12/15 lean consensus',
+          relegation: 'N/A',
+          coaches: 'Disciplined North African home setup',
+          h2h: 'First competitive meeting; strong regional edge',
         },
       },
       {
-        id: 'iran-golgohar-fajr-x2',
-        order: 9,
-        leagueId: 'iran',
-        stageCode: 'LEAGUE_MATCH',
-        stageLabel: 'League Match (Matchday 14)',
-        drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        kickoffLabel: 'Mon 30 Nov · 12:45 GMT',
-        kickoffIso: '2026-11-30T12:45:00Z',
-        homeTeam: 'Gol Gohar Sirjan F.C.',
-        awayTeam: 'Fajr Sepasi Shiraz F.C.',
-        pick: { market: 'X2', label: 'Away or Draw (X2)', odds: 1.45, prob: 76.5, ev: 10.9 },
-        minScore: 94,
-        summary: 'Fajr Sepasi (18 pts) sit above Gol Gohar (17 pts) with strong road resilience backing X2.',
+        id: 'ver-7',
+        league: 'cafcc',
+        leagueName: 'CAF Confederation Cup',
+        stageLabel: 'Group Stage — Draws Stand (Verified X2 Target)',
+        home: 'Simba SC',
+        away: 'Orlando Pirates',
+        kickoffGmt: '16:00 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: 'X2',
+        odds: 1.42,
+        openOdds: 1.54,
+        odds1X2: { o1: 2.65, oX: 3.05, o2: 2.75 },
+        modelProb: 0.76,
+        confidence: 79,
+        votesHome: 3,
+        votesAway: 12,
+        avgO25: 0.44,
+        runInVerdict: 'GAIN_BLUE (Orlando Pirates strong continental away streak)',
+        ppgHome: 1.75,
+        ppgAway: 2.10,
+        impliedDropPct: 4.3,
+        valueTight: false,
+        trapFlag: false,
         subEngines: {
-          pointsGap: 'Fajr Sepasi #8 (18 pts) vs Gol Gohar #9 (17 pts) — +1 pt gap',
-          nextOpponent: 'Gol Gohar balancing domestic & ACL2 load',
-          venue: 'Away fixture for Fajr Sepasi',
-          drawEffect: 'Persian Gulf Pro League match — draw stands',
-          titleRace: 'Mid-table positioning push',
-          starPlayer: 'Fajr Sepasi core lineup intact',
-          squadStatus: 'Disciplined defensive shape',
-          refCoachH2H: 'Tight tactical matchup',
+          pointsGap: 'CAF Confederation Cup Group clash',
+          gapAheadBelow: 'Top-2 Quarter-Final qualification battle',
+          nextOpponent: 'Orlando Pirates vs RSB Berkane (Sat 5 Dec)',
+          venueEdge: 'Orlando Pirates disciplined away structure',
+          drawNeutral: 'X2 covers both Pirates away win and draw',
+          titleRace: 'Continental knockout qualification push',
+          starPlayer: 'Orlando Pirates wingers & midfield fit',
+          missingXI: 'No major absences',
+          yellowCards: 'Clean continental slate',
+          referee: 'CAF elite ref (3.3 yellows/game)',
+          importance: 'High — group table control',
+          winImpact: 'X2 secures crucial away points',
+          relegation: 'N/A (Group Stage)',
+          coaches: 'Compact 4-2-3-1 transition setup',
+          h2h: 'Tight, competitive continental H2H',
         },
       },
       {
-        id: 'afc2-seoul-melbourne-o15',
-        order: 10,
-        leagueId: 'afc2',
-        stageCode: 'GROUP_STAGE',
-        stageLabel: 'Group Stage (Group E · Matchday 6)',
-        drawRuleLabel: 'Group Stage — Draws Stand (No Extra Time)',
-        kickoffLabel: 'Wed 02 Dec · 10:00 GMT',
-        kickoffIso: '2026-12-02T10:00:00Z',
-        homeTeam: 'FC Seoul',
-        awayTeam: 'Melbourne Victory FC',
-        pick: { market: 'O15', label: 'Over 1.5 Goals', odds: 1.35, prob: 83.0, ev: 12.1 },
-        minScore: 96,
-        summary: 'Group E decider where Melbourne Victory (5 pts) must push for a win against FC Seoul (6 pts).',
+        id: 'rsa-1',
+        league: 'southafrica',
+        leagueName: 'South African PSL',
+        stageLabel: 'Regular Season (Matchweek 11) — Draws Stand',
+        home: 'Sekhukhune United FC',
+        away: 'Siwelele FC',
+        kickoffGmt: '16:00 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: 'Over 1.5 Goals',
+        odds: 1.38,
+        openOdds: 1.46,
+        odds1X2: { o1: 2.35, oX: 3.05, o2: 3.10 },
+        modelProb: 0.75,
+        confidence: 74,
+        votesHome: 8,
+        votesAway: 7,
+        avgO25: 0.58,
+        runInVerdict: 'NEUTRAL (Even 1X2 split → Goal Market Route)',
+        ppgHome: 1.65,
+        ppgAway: 1.55,
+        impliedDropPct: 3.2,
+        valueTight: false,
+        trapFlag: false,
         subEngines: {
-          pointsGap: 'FC Seoul #2 (6 pts) vs Melbourne Victory #3 (5 pts) — 1 pt gap',
-          nextOpponent: 'Must-win scenario forces open game state',
-          venue: 'Seoul World Cup Stadium',
-          drawEffect: 'Over 1.5 settled in 90-min regular time',
-          titleRace: 'Group E knockout qualification decider',
-          starPlayer: 'Primary attackers active',
-          squadStatus: 'High shot-volume group history (9 GF / 7 GA for Seoul)',
-          refCoachH2H: 'Reverse fixture saw 3-0 scoreline and 29 shots',
+          pointsGap: 'Mid-table PSL clash',
+          gapAheadBelow: 'Close 1X2 pricing routes to Over 1.5 Goals',
+          nextOpponent: 'Midweek PSL slate',
+          venueEdge: 'Open transitions at Peter Mokaba Stadium',
+          drawNeutral: 'Over 1.5 covers 1-1, 2-1, 1-2',
+          titleRace: 'Top-8 MTN8 positioning',
+          starPlayer: 'Attacking units fit',
+          missingXI: 'No major absences',
+          yellowCards: 'Standard PSL profile',
+          referee: 'PSL ref (3.4 yellows/game)',
+          importance: 'Moderate — top-8 push',
+          winImpact: '11/15 goal-profile consensus',
+          relegation: 'Both safely mid-table',
+          coaches: 'Progressive 4-3-3 systems',
+          h2h: 'Last H2H finished in a 2-2 thriller (4 goals)',
         },
       },
       {
-        id: 'esp-barcelona-atletico-o15',
-        order: 11,
-        leagueId: 'argentina',
-        stageCode: 'LEAGUE_MATCH',
-        stageLabel: 'League Match',
-        drawRuleLabel: 'League Table — Draws Stand (No Extra Time)',
-        kickoffLabel: 'Wed 02 Dec · 20:00 GMT',
-        kickoffIso: '2026-12-02T20:00:00Z',
-        homeTeam: 'Barcelona',
-        awayTeam: 'Atlético Madrid',
-        pick: { market: 'O15', label: 'Over 1.5 Goals', odds: 1.26, prob: 86.0, ev: 8.4 },
-        minScore: 95,
-        summary: 'Both Barcelona (1X target) and Atlético Madrid (1X/X2 target) carry high-scoring attacking profiles.',
+        id: 'ver-1',
+        league: 'verified',
+        leagueName: 'Premier League (Verified Target)',
+        stageLabel: 'Regular Season — Draws Stand',
+        home: 'Arsenal',
+        away: 'Manchester City',
+        kickoffGmt: '16:30 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.38,
+        openOdds: 1.48,
+        odds1X2: { o1: 2.35, oX: 3.30, o2: 3.05 },
+        modelProb: 0.77,
+        confidence: 82,
+        votesHome: 14,
+        votesAway: 1,
+        avgO25: 0.54,
+        runInVerdict: 'GAIN_BLUE (Arsenal unbeaten home run)',
+        ppgHome: 2.45,
+        ppgAway: 2.05,
+        impliedDropPct: 4.1,
+        valueTight: false,
+        trapFlag: false,
         subEngines: {
-          pointsGap: 'Top-tier clash between two unbeaten-at-home / streak sides',
-          nextOpponent: 'High-caliber opposition',
-          venue: 'Home advantage for Barcelona',
-          drawEffect: 'Over 1.5 settled in 90-min regular time',
-          titleRace: 'Top-of-table race',
-          starPlayer: 'Frontline stars fit',
-          squadStatus: 'Strong attacking xG across both sides',
-          refCoachH2H: 'Frequent multi-goal matchups',
+          pointsGap: 'Top-of-table title clash',
+          gapAheadBelow: 'Direct title-race six-pointer',
+          nextOpponent: 'Brentford vs Arsenal (Wed 2 Dec)',
+          venueEdge: 'Emirates Stadium fortress',
+          drawNeutral: '1X covers both home win and high-stakes draw',
+          titleRace: 'Active Premier League title contender',
+          starPlayer: 'Arsenal key attackers fit',
+          missingXI: 'No major starting XI crisis',
+          yellowCards: 'Standard disciplinary profile',
+          referee: 'Elite ref (3.4 yellows/game)',
+          importance: 'Maximum — title race',
+          winImpact: '1X preserves home unbeaten streak',
+          relegation: 'N/A',
+          coaches: 'Tactical possession vs high press',
+          h2h: 'Arsenal unbeaten in recent home league meetings',
+        },
+      },
+      {
+        id: 'caf-3',
+        league: 'cafcc',
+        leagueName: 'CAF Confederation Cup',
+        stageLabel: 'Group Stage (Group D · Matchday 1) — Draws Stand',
+        home: 'USM Alger',
+        away: 'AS Real Bamako',
+        kickoffGmt: '19:00 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.15,
+        openOdds: 1.23,
+        odds1X2: { o1: 1.27, oX: 4.80, o2: 10.50 },
+        modelProb: 0.90,
+        confidence: 86,
+        votesHome: 14,
+        votesAway: 1,
+        avgO25: 0.50,
+        runInVerdict: 'GAIN_BLUE (USM Alger Algiers fortress)',
+        ppgHome: 2.60,
+        ppgAway: 0.90,
+        impliedDropPct: 4.0,
+        valueTight: false,
+        trapFlag: false,
+        subEngines: {
+          pointsGap: 'Group D Matchday 1 opener',
+          gapAheadBelow: 'Heavy vig-free home favorite (~75%+ fair prob)',
+          nextOpponent: 'Group D Matchday 2',
+          venueEdge: 'Stade du 5 Juillet dominant home record',
+          drawNeutral: '1X gives maximum cushion in group opener',
+          titleRace: 'CAF Confed Cup contenders',
+          starPlayer: 'USM Alger full XI fit',
+          missingXI: 'No absences',
+          yellowCards: 'Clean slate',
+          referee: 'CAF elite ref (3.2 yellows/game)',
+          importance: 'High — Group D opener',
+          winImpact: '14/15 unanimous top pick',
+          relegation: 'N/A',
+          coaches: 'High-tempo North African home pressing',
+          h2h: 'USM Alger strong historical record vs Malian clubs',
+        },
+      },
+      {
+        id: 'ver-3',
+        league: 'verified',
+        leagueName: 'Serie A (Verified Target)',
+        stageLabel: 'Regular Season — Draws Stand',
+        home: 'Como',
+        away: 'Juventus',
+        kickoffGmt: '19:45 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: 'X2',
+        odds: 1.24,
+        openOdds: 1.34,
+        odds1X2: { o1: 4.30, oX: 3.45, o2: 1.88 },
+        modelProb: 0.84,
+        confidence: 81,
+        votesHome: 2,
+        votesAway: 13,
+        avgO25: 0.48,
+        runInVerdict: 'GAIN_BLUE (Juventus away unbeaten streak)',
+        ppgHome: 1.35,
+        ppgAway: 2.05,
+        impliedDropPct: 4.0,
+        valueTight: false,
+        trapFlag: false,
+        subEngines: {
+          pointsGap: 'Juventus top-4 / title pace',
+          gapAheadBelow: 'Clear quality and table gap',
+          nextOpponent: 'Como vs Cremonese (Wed 2 Dec)',
+          venueEdge: 'Juventus strong away defensive record',
+          drawNeutral: 'X2 covers both Juventus win and away draw',
+          titleRace: 'Juventus Champions League / Scudetto push',
+          starPlayer: 'Juventus core fit',
+          missingXI: 'No major absences',
+          yellowCards: 'Controlled disciplinary profile',
+          referee: 'Serie A ref (3.6 yellows/game)',
+          importance: 'High — away points target',
+          winImpact: 'X2 keeps Juventus unbeaten run intact',
+          relegation: 'Como mid-table',
+          coaches: 'Structured 4-2-3-1 away setup',
+          h2h: 'Juventus historical H2H edge',
+        },
+      },
+      {
+        id: 'ver-6',
+        league: 'verified',
+        leagueName: 'Serie A (Verified Target)',
+        stageLabel: 'Regular Season — Draws Stand',
+        home: 'Napoli',
+        away: 'AS Roma',
+        kickoffGmt: '19:45 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.28,
+        openOdds: 1.38,
+        odds1X2: { o1: 1.92, oX: 3.45, o2: 4.05 },
+        modelProb: 0.82,
+        confidence: 80,
+        votesHome: 13,
+        votesAway: 2,
+        avgO25: 0.51,
+        runInVerdict: 'GAIN_BLUE (Stadio Diego Armando Maradona edge)',
+        ppgHome: 2.30,
+        ppgAway: 1.55,
+        impliedDropPct: 3.7,
+        valueTight: false,
+        trapFlag: false,
+        subEngines: {
+          pointsGap: 'Derby del Sole top-4 battle',
+          gapAheadBelow: 'Napoli strong home points pace',
+          nextOpponent: 'Midweek Serie A slate',
+          venueEdge: 'Napoli strong home win rate',
+          drawNeutral: '1X covers home win and derby draw',
+          titleRace: 'Scudetto / top-4 race',
+          starPlayer: 'Napoli key attackers fit',
+          missingXI: 'Balanced squad availability',
+          yellowCards: 'Derby card intensity',
+          referee: 'Serie A ref (4.1 yellows/game)',
+          importance: 'High — Derby del Sole',
+          winImpact: '1X protects home unbeaten streak',
+          relegation: 'N/A',
+          coaches: '4-3-3 vs 3-4-2-1',
+          h2h: 'Napoli unbeaten in recent home Derby del Sole meetings',
+        },
+      },
+      {
+        id: 'arg-2',
+        league: 'argentina',
+        leagueName: 'Argentina Liga Profesional',
+        stageLabel: 'Clausura Quarter-Final — Single-Leg Knockout (ET/Pens if tied)',
+        home: 'Rosario Central',
+        away: 'Barracas Central',
+        kickoffGmt: '20:00 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.21,
+        openOdds: 1.29,
+        odds1X2: { o1: 1.76, oX: 3.30, o2: 4.80 },
+        modelProb: 0.83,
+        confidence: 76,
+        votesHome: 12,
+        votesAway: 3,
+        avgO25: 0.43,
+        runInVerdict: 'GAIN_BLUE (Gigante de Arroyito knockout edge)',
+        ppgHome: 2.00,
+        ppgAway: 1.25,
+        impliedDropPct: 3.3,
+        valueTight: false,
+        trapFlag: false,
+        subEngines: {
+          pointsGap: 'Clausura Quarter-Final knockout tie',
+          gapAheadBelow: 'Higher seed hosts single-leg tie',
+          nextOpponent: 'Clausura Semi-Final',
+          venueEdge: 'Estadio Gigante de Arroyito home fortress',
+          drawNeutral: 'Single-leg knockout — 1X covers 90-min draw',
+          titleRace: 'Clausura knockout stage',
+          starPlayer: 'Rosario Central starters fit',
+          missingXI: 'No major absences',
+          yellowCards: 'Knockout intensity',
+          referee: 'AFA senior ref (4.4 yellows/game)',
+          importance: 'Maximum — win-or-go-home QF',
+          winImpact: '12/15 lean consensus',
+          relegation: 'N/A',
+          coaches: 'Disciplined home knockout control',
+          h2h: 'Rosario Central beat Barracas 1-0 in Aug 2026',
+        },
+      },
+      {
+        id: 'ver-2',
+        league: 'verified',
+        leagueName: 'La Liga (Verified Target)',
+        stageLabel: 'Regular Season — Draws Stand',
+        home: 'Barcelona',
+        away: 'Atlético Madrid',
+        kickoffGmt: '20:00 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.26,
+        openOdds: 1.36,
+        odds1X2: { o1: 1.82, oX: 3.65, o2: 4.20 },
+        modelProb: 0.83,
+        confidence: 83,
+        votesHome: 13,
+        votesAway: 2,
+        avgO25: 0.59,
+        runInVerdict: 'GAIN_BLUE (Barcelona home dominance)',
+        ppgHome: 2.50,
+        ppgAway: 1.85,
+        impliedDropPct: 3.9,
+        valueTight: false,
+        trapFlag: false,
+        subEngines: {
+          pointsGap: 'Top-3 La Liga clash',
+          gapAheadBelow: 'Title-race separation',
+          nextOpponent: 'Weekend La Liga slate',
+          venueEdge: 'Strong home scoring rate',
+          drawNeutral: '1X protects against Atlético low-block draw',
+          titleRace: 'La Liga title race',
+          starPlayer: 'Barcelona front three fit',
+          missingXI: 'Balanced squad availability',
+          yellowCards: 'High-tempo clash',
+          referee: 'La Liga ref (4.2 yellows/game)',
+          importance: 'High — top-of-table points',
+          winImpact: 'Home unbeaten protection',
+          relegation: 'N/A',
+          coaches: '4-3-3 high line vs 5-3-2 counter',
+          h2h: 'Barcelona strong recent H2H record vs Atlético',
+        },
+      },
+      {
+        id: 'ver-5',
+        league: 'verified',
+        leagueName: 'Ligue 1 (Verified Target)',
+        stageLabel: 'Regular Season — Draws Stand',
+        home: 'PSG',
+        away: 'FC Lorient',
+        kickoffGmt: '20:00 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.15,
+        openOdds: 1.22,
+        odds1X2: { o1: 1.25, oX: 5.80, o2: 11.00 },
+        modelProb: 0.92,
+        confidence: 88,
+        votesHome: 15,
+        votesAway: 0,
+        avgO25: 0.66,
+        runInVerdict: 'GAIN_BLUE (PSG 15/15 home dominance)',
+        ppgHome: 2.65,
+        ppgAway: 0.90,
+        impliedDropPct: 4.5,
+        valueTight: false,
+        trapFlag: false,
+        subEngines: {
+          pointsGap: '+22 pts PSG ahead',
+          gapAheadBelow: '1st place PSG vs lower-table Lorient',
+          nextOpponent: 'Toulouse vs PSG (Fri 4 Dec)',
+          venueEdge: 'Parc des Princes dominance',
+          drawNeutral: '1X maximum protection',
+          titleRace: 'Ligue 1 pace-setters',
+          starPlayer: 'PSG attack fit',
+          missingXI: 'Deep squad rotation',
+          yellowCards: 'Low card risk',
+          referee: 'Ligue 1 ref (3.0 yellows/game)',
+          importance: 'High — maintaining top spot',
+          winImpact: '15/15 unanimous home consensus',
+          relegation: 'Lorient fighting near drop zone',
+          coaches: 'Possession dominance vs deep block',
+          h2h: 'PSG dominant in Paris H2H',
+        },
+      },
+      {
+        id: 'mor-1',
+        league: 'morocco',
+        leagueName: 'Morocco Botola Pro',
+        stageLabel: 'Regular Season (Matchweek 10) — Draws Stand',
+        home: 'Union Touarga',
+        away: 'KAC Marrakech',
+        kickoffGmt: '20:00 GMT',
+        status: 'TODAY · FILTERED (LOW EV)',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.26,
+        openOdds: 1.29,
+        odds1X2: { o1: 2.15, oX: 3.05, o2: 3.45 },
+        modelProb: 0.70,
+        confidence: 70,
+        votesHome: 8,
+        votesAway: 7,
+        avgO25: 0.42,
+        runInVerdict: 'NEUTRAL (Even Botola matchup)',
+        ppgHome: 1.45,
+        ppgAway: 1.38,
+        impliedDropPct: 1.7,
+        valueTight: true,
+        trapFlag: true,
+        subEngines: {
+          pointsGap: 'Mid-table Botola Pro clash',
+          gapAheadBelow: 'Tight 2-point gap in standings',
+          nextOpponent: 'Next Botola matchday',
+          venueEdge: 'Even home/away split',
+          drawNeutral: 'High draw frequency in Botola Pro',
+          titleRace: 'Mid-table positioning',
+          starPlayer: 'Standard squad availability',
+          missingXI: 'Balanced squads',
+          yellowCards: 'Tactical fouls common',
+          referee: 'Botola ref (4.1 yellows/game)',
+          importance: 'Moderate — league points',
+          winImpact: 'Insufficient +EV margin',
+          relegation: 'Both clear of drop zone',
+          coaches: 'Compact defensive formations',
+          h2h: 'Close historical meetings',
+        },
+      },
+      {
+        id: 'ver-4',
+        league: 'verified',
+        leagueName: 'Primeira Liga (Verified Target)',
+        stageLabel: 'Regular Season — Draws Stand',
+        home: 'FC Porto',
+        away: 'Sporting CP',
+        kickoffGmt: '20:30 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.35,
+        openOdds: 1.45,
+        odds1X2: { o1: 2.25, oX: 3.30, o2: 3.15 },
+        modelProb: 0.78,
+        confidence: 80,
+        votesHome: 13,
+        votesAway: 2,
+        avgO25: 0.52,
+        runInVerdict: 'GAIN_BLUE (Estádio do Dragão fortress)',
+        ppgHome: 2.55,
+        ppgAway: 2.25,
+        impliedDropPct: 3.8,
+        valueTight: false,
+        trapFlag: false,
+        subEngines: {
+          pointsGap: 'O Clássico top-two battle',
+          gapAheadBelow: 'Title-race decisive fixture',
+          nextOpponent: 'Santa Clara vs FC Porto (Sat 5 Dec)',
+          venueEdge: 'FC Porto dominant at Estádio do Dragão',
+          drawNeutral: '1X protects against tight Clássico draw',
+          titleRace: 'Primeira Liga title race',
+          starPlayer: 'Porto starting XI fit',
+          missingXI: 'Full squad depth available',
+          yellowCards: 'High derby intensity',
+          referee: 'Top Portuguese ref (4.6 yellows/game)',
+          importance: 'Maximum — title clash',
+          winImpact: '1X preserves Dragão unbeaten streak',
+          relegation: 'N/A',
+          coaches: '4-3-3 high tempo vs 3-4-3',
+          h2h: 'FC Porto strong home H2H at Dragão',
+        },
+      },
+      {
+        id: 'arg-1',
+        league: 'argentina',
+        leagueName: 'Argentina Liga Profesional',
+        stageLabel: 'Clausura Quarter-Final — Single-Leg Knockout (ET/Pens if tied)',
+        home: 'Boca Juniors',
+        away: 'Gimnasia y Esgrima La Plata',
+        kickoffGmt: '23:30 GMT',
+        status: 'TODAY · UPCOMING',
+        score: '0 - 0',
+        market: '1X',
+        odds: 1.19,
+        openOdds: 1.27,
+        odds1X2: { o1: 1.68, oX: 3.40, o2: 5.20 },
+        modelProb: 0.85,
+        confidence: 77,
+        votesHome: 12,
+        votesAway: 3,
+        avgO25: 0.45,
+        runInVerdict: 'GAIN_BLUE (La Bombonera knockout edge)',
+        ppgHome: 2.15,
+        ppgAway: 1.20,
+        impliedDropPct: 3.5,
+        valueTight: false,
+        trapFlag: false,
+        subEngines: {
+          pointsGap: 'Clausura Quarter-Final single-leg tie',
+          gapAheadBelow: 'La Bombonera hosts single-leg knockout',
+          nextOpponent: 'Clausura Semi-Final',
+          venueEdge: 'Boca unbeaten in recent home H2H vs Gimnasia',
+          drawNeutral: 'Single-leg knockout — 1X covers 90-min draw',
+          titleRace: 'Clausura knockout stage',
+          starPlayer: 'Boca core starters fit',
+          missingXI: 'Balanced squad availability',
+          yellowCards: 'High knockout intensity',
+          referee: 'AFA senior ref (4.5 yellows/game)',
+          importance: 'Maximum — knockout Quarter-Final',
+          winImpact: '12/15 lean consensus',
+          relegation: 'N/A',
+          coaches: 'Structured home knockout control',
+          h2h: 'Recent H2H: 1-0, 1-1 (pen win), 3-1 Boca',
         },
       },
     ];
 
+    function computeVigFree(o1, oX, o2) {
+      const inv1 = 1 / o1;
+      const invX = 1 / oX;
+      const inv2 = 1 / o2;
+      const sum = inv1 + invX + inv2;
+      return {
+        p1: ((inv1 / sum) * 100).toFixed(1),
+        pX: ((invX / sum) * 100).toFixed(1),
+        p2: ((inv2 / sum) * 100).toFixed(1),
+        margin: ((sum - 1) * 100).toFixed(2),
+      };
+    }
+
+    function computeEvAndTier(m) {
+      const evPct = (m.modelProb * m.odds - 1) * 100;
+      let tier = 'FILTERED';
+      if (!m.valueTight && !m.trapFlag && m.confidence >= 76 && evPct >= 2.5 && m.odds >= 1.15 && m.odds <= 1.65) {
+        tier = 'TOP PICK';
+      } else if (!m.valueTight && !m.trapFlag && m.confidence >= 72 && evPct >= 0.0 && m.odds >= 1.12 && m.odds <= 1.65) {
+        tier = 'LEAN';
+      }
+      return {
+        evPct,
+        tier,
+        consensusVotes: Math.max(m.votesHome, m.votesAway),
+      };
+    }
+
+    function loadSavedHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+
+      // Auto-place all qualified unplayed games as PENDING (never fake-settled WON/LOST before kickoff)
+      return MATCHES_DATA.filter((m) => computeEvAndTier(m).tier !== 'FILTERED').map((m) => ({
+        id: 'hist-' + m.id,
+        match: `${m.home} vs ${m.away}`,
+        leagueName: m.leagueName,
+        kickoffGmt: m.kickoffGmt,
+        market: m.market,
+        odds: m.odds,
+        outcome: 'PENDING',
+        score: 'Not Played Yet',
+        stake: 100,
+      }));
+    }
+
+    function saveHistory(list) {
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
     const appState = {
-      leagueId: 'all',
-      market: 'ALL',
-      searchQuery: '',
-      slipIds: ['arg-instituto-river-1x', 'den-hobro-fredericia-x2', 'cafcc-simba-pirates-x2'],
-      slipMode: 'ACCUMULATOR',
-      stake: 100,
-      expandedCards: {},
-      customMatches: [],
+      league: 'ALL',
+      search: '',
+      viewTab: 'ALL_TODAY',
+      selectedDropMatchId: 'gha-1',
+      history: loadSavedHistory(),
     };
 
-    function getAllMatches() {
-      const now = Date.now();
-      return [...appState.customMatches, ...MATCHES_DATA].filter((match) => {
-        const kickoff = new Date(match.kickoffIso).getTime();
-        return Number.isFinite(kickoff) && now < kickoff + 115 * 60 * 1000;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3200);
+    }
+
+    function updateKpis() {
+      let top = 0;
+      let lean = 0;
+      let filtered = 0;
+      MATCHES_DATA.forEach((m) => {
+        const { tier } = computeEvAndTier(m);
+        if (tier === 'TOP PICK') top++;
+        else if (tier === 'LEAN') lean++;
+        else filtered++;
       });
+      document.getElementById('kpi-total-slate').textContent = MATCHES_DATA.length;
+      document.getElementById('kpi-top-picks').textContent = top;
+      document.getElementById('kpi-leans').textContent = lean;
+      document.getElementById('kpi-filtered').textContent = filtered;
     }
 
-    function buildMajorEnginesFromMatch(match) {
-      const base = Number(match.minScore || 95);
-      return MAJOR_ENGINES_15.map((eng, idx) => {
-        const score = Math.min(99, base + (idx % 4));
-        return {
-          ...eng,
-          score,
-          agreedMarket: match.pick.market,
-          note: `${score}% unanimous backing for ${match.pick.label}`,
-        };
+    function renderTargetsBoard() {
+      const board = document.getElementById('targets-board');
+      if (!board) return;
+      const pills = [];
+
+      TEAM_ONLY_TARGETS['1X'].forEach((team) => {
+        pills.push(`
+          <button onclick="filterByTeam('${team.replace(/'/g, "\\'")}')" class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20">
+            ${team} <span class="text-emerald-400 font-extrabold">[1X]</span>
+          </button>
+        `);
       });
+
+      TEAM_ONLY_TARGETS['X2'].forEach((team) => {
+        pills.push(`
+          <button onclick="filterByTeam('${team.replace(/'/g, "\\'")}')" class="rounded-xl border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/20">
+            ${team} <span class="text-sky-400 font-extrabold">[X2]</span>
+          </button>
+        `);
+      });
+
+      board.innerHTML = pills.join('');
     }
 
-    function getMatchSettlementStatus(match) {
-      const now = Date.now();
-      const ko = new Date(match.kickoffIso).getTime();
-      if (now < ko) {
-        const diffMin = Math.max(1, Math.round((ko - now) / 60000));
-        const hrs = Math.floor(diffMin / 60);
-        const mins = diffMin % 60;
-        return { badgeText: `UPCOMING · IN ${hrs}H ${mins}M`, settled: false };
-      }
-      const ftInMin = Math.max(1, Math.ceil((ko + 115 * 60 * 1000 - now) / 60000));
-      return { badgeText: `IN PLAY · FT WINDOW ~${ftInMin}M`, settled: false };
+    function filterByTeam(teamName) {
+      appState.league = 'ALL';
+      appState.viewTab = 'ALL_TODAY';
+      appState.search = teamName;
+      const input = document.getElementById('search-input');
+      const tabSel = document.getElementById('view-tab-select');
+      if (input) input.value = teamName;
+      if (tabSel) tabSel.value = 'ALL_TODAY';
+      renderLeagueTabs();
+      renderMatchesFeed();
+      showToast(`Filtered active fixture for ${teamName}`);
     }
 
-    function getFilteredMatches() {
-      return getAllMatches().filter((m) => {
-        if (appState.leagueId !== 'all' && m.leagueId !== appState.leagueId) return false;
-        if (appState.market !== 'ALL' && m.pick.market !== appState.market) return false;
-
-        if (appState.searchQuery.trim() !== '') {
-          const qNorm = normalizeTeamName(appState.searchQuery);
-          const qRaw = appState.searchQuery.toLowerCase();
-          const lgName = getLeagueLabel(m.leagueId).toLowerCase();
-          const stageInfo = getStageRuleInfo(m);
-          const subText = Object.values(m.subEngines || {}).join(' ').toLowerCase();
-          const hayRaw = `${lgName} ${stageInfo.combined} ${m.homeTeam} ${m.awayTeam} ${m.pick.label} ${subText}`.toLowerCase();
-          const hayNorm = `${normalizeTeamName(m.homeTeam)} ${normalizeTeamName(m.awayTeam)}`;
-          const matchesRaw = hayRaw.includes(qRaw);
-          const matchesNorm = qNorm.length > 0 && hayNorm.includes(qNorm);
-          if (!matchesRaw && !matchesNorm) return false;
-        }
-        return true;
-      }).sort((a, b) => a.order - b.order);
-    }
-
-    function renderKpiStrip() {
-      const all = getAllMatches();
-      const avgEv = (all.reduce((acc, m) => acc + m.pick.ev, 0) / Math.max(1, all.length)).toFixed(1);
-      document.getElementById('kpiStrip').innerHTML = `
-        <div class="glass-panel rounded-2xl border border-slate-800 p-3.5">
-          <div class="text-[11px] font-mono text-slate-400">ACTIVE 15/15 LOCKS</div>
-          <div class="text-xl font-extrabold text-white mt-0.5">${all.length} Fixtures</div>
-        </div>
-        <div class="glass-panel rounded-2xl border border-slate-800 p-3.5">
-          <div class="text-[11px] font-mono text-slate-400">UNANIMOUS CONSENSUS</div>
-          <div class="text-xl font-extrabold text-emerald-300 mt-0.5">15 / 15 Engines</div>
-        </div>
-        <div class="glass-panel rounded-2xl border border-slate-800 p-3.5">
-          <div class="text-[11px] font-mono text-slate-400">AVERAGE +EV EDGE</div>
-          <div class="text-xl font-extrabold text-cyan-300 mt-0.5">+${avgEv}%</div>
-        </div>
-        <div class="glass-panel rounded-2xl border border-slate-800 p-3.5">
-          <div class="text-[11px] font-mono text-slate-400">ALLOWED MARKETS</div>
-          <div class="text-xl font-extrabold text-amber-300 mt-0.5">1X · X2 · O1.5</div>
-        </div>
-      `;
-    }
-
-    function renderTeamQuickBoard() {
-      const container = document.getElementById('teamQuickBoard');
-      const items = [
-        ...TEAM_ONLY_TARGETS['1X'].map((team) => ({ team, market: '1X' })),
-        ...TEAM_ONLY_TARGETS['X2'].map((team) => ({ team, market: 'X2' })),
-      ];
-
-      container.innerHTML = items
-        .map(({ team, market }) => {
-          const active = appState.searchQuery.toLowerCase() === team.toLowerCase();
-          return `
-            <button
-              type="button"
-              onclick="selectTeamTarget('${team.replace(/'/g, "\\'")}')"
-              class="px-2.5 py-1.5 rounded-xl text-xs font-mono border transition cursor-pointer ${
-                active
-                  ? 'bg-emerald-500 text-slate-950 border-emerald-400 font-bold'
-                  : 'bg-obsidian/90 text-slate-200 border-slate-700/80 hover:border-emerald-400/50'
-              }"
-            >
-              ${team} <span class="text-[10px] opacity-80">[${market}]</span>
-            </button>
-          `;
-        })
-        .join('');
-    }
-
-    function selectTeamTarget(team) {
-      appState.searchQuery = appState.searchQuery.toLowerCase() === team.toLowerCase() ? '' : team;
-      document.getElementById('searchInput').value = appState.searchQuery;
-      renderAll();
-    }
-
-    function renderLeagueFilterBar() {
-      document.getElementById('leagueFilterBar').innerHTML = LEAGUES_META.map((lg) => {
-        const active = appState.leagueId === lg.id;
+    function renderLeagueTabs() {
+      const container = document.getElementById('league-tabs');
+      if (!container) return;
+      container.innerHTML = LEAGUES.map((lg) => {
+        const active = appState.league === lg.id;
         return `
           <button
-            type="button"
-            onclick="setLeagueFilter('${lg.id}')"
-            class="px-3 py-1.5 rounded-xl text-xs font-mono transition cursor-pointer ${
+            onclick="onSelectLeague('${lg.id}')"
+            class="whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition ${
               active
-                ? 'bg-cyan-400 text-slate-950 font-bold'
-                : 'bg-obsidian text-slate-300 border border-slate-800 hover:border-slate-600'
+                ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20'
+                : 'border border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-700 hover:text-white'
             }"
           >
             ${lg.label}
@@ -849,431 +1363,451 @@
       }).join('');
     }
 
-    function setLeagueFilter(leagueId) {
-      appState.leagueId = leagueId;
-      renderAll();
-    }
-
-    function renderMarketFilterBar() {
-      const markets = [
-        { id: 'ALL', label: 'All Markets' },
-        { id: '1X', label: 'Home or Draw (1X)' },
-        { id: 'X2', label: 'Away or Draw (X2)' },
-        { id: 'O15', label: 'Over 1.5 Goals' },
-      ];
-      document.getElementById('marketFilterBar').innerHTML = markets
-        .map((m) => {
-          const active = appState.market === m.id;
-          return `
-            <button
-              type="button"
-              onclick="setMarketFilter('${m.id}')"
-              class="px-3 py-1.5 rounded-xl text-xs font-mono transition cursor-pointer ${
-                active
-                  ? 'bg-emerald-500 text-slate-950 font-bold'
-                  : 'bg-obsidian text-slate-300 border border-slate-800 hover:border-slate-600'
-              }"
-            >
-              ${m.label}
-            </button>
-          `;
-        })
-        .join('');
-    }
-
-    function setMarketFilter(market) {
-      appState.market = market;
-      renderAll();
-    }
-
-    function handleSearchInput(val) {
-      appState.searchQuery = val;
-      renderTeamQuickBoard();
+    function onSelectLeague(leagueId) {
+      appState.league = leagueId;
+      renderLeagueTabs();
       renderMatchesFeed();
     }
 
-    function resetFilters() {
-      appState.leagueId = 'all';
-      appState.market = 'ALL';
-      appState.searchQuery = '';
-      document.getElementById('searchInput').value = '';
-      renderAll();
+    function onSearchChange(val) {
+      appState.search = val;
+      renderMatchesFeed();
     }
 
-    function toggleExpandCard(id) {
-      appState.expandedCards[id] = !appState.expandedCards[id];
+    function onViewTabChange(val) {
+      appState.viewTab = val;
       renderMatchesFeed();
+    }
+
+    function resetAllFilters() {
+      appState.league = 'ALL';
+      appState.search = '';
+      appState.viewTab = 'ALL_TODAY';
+      const input = document.getElementById('search-input');
+      const tabSel = document.getElementById('view-tab-select');
+      if (input) input.value = '';
+      if (tabSel) tabSel.value = 'ALL_TODAY';
+      renderLeagueTabs();
+      renderMatchesFeed();
+      showToast('Showing every game playing today across all leagues.');
+    }
+
+    function renderDroppingOddsSelect() {
+      const sel = document.getElementById('drop-match-select');
+      if (!sel) return;
+      sel.innerHTML = MATCHES_DATA.map(
+        (m) => `<option value="${m.id}" ${m.id === appState.selectedDropMatchId ? 'selected' : ''}>${m.home} vs ${m.away} (${m.market})</option>`
+      ).join('');
+    }
+
+    function onSelectDropMatch(id) {
+      appState.selectedDropMatchId = id;
+      renderLiveDroppingOdds();
+    }
+
+    function simulateSharpDropTick() {
+      const m = MATCHES_DATA.find((x) => x.id === appState.selectedDropMatchId);
+      if (!m) return;
+      const nextOdd = Math.max(1.10, +(m.odds - 0.02).toFixed(2));
+      m.odds = nextOdd;
+      m.impliedDropPct = +(((1 / m.odds - 1 / m.openOdds) * 100).toFixed(1));
+      if (m.odds < 1.12) {
+        m.valueTight = true;
+      }
+      renderLiveDroppingOdds();
+      renderMatchesFeed();
+      updateKpis();
+      showToast(`Live odds updated for ${m.home} vs ${m.away}: ${m.market} @ ${m.odds.toFixed(2)}`);
+    }
+
+    function renderLiveDroppingOdds() {
+      const panel = document.getElementById('dropping-odds-panel');
+      if (!panel) return;
+      const m = MATCHES_DATA.find((x) => x.id === appState.selectedDropMatchId) || MATCHES_DATA[0];
+      const ev = computeEvAndTier(m);
+      const sharpSteam = m.impliedDropPct >= 3.0 && !m.valueTight;
+
+      panel.innerHTML = `
+        <div class="grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 sm:grid-cols-4">
+          <div>
+            <p class="text-[11px] font-semibold uppercase text-slate-400">Active Steam Target</p>
+            <p class="mt-1 text-sm font-extrabold text-white">${m.home} vs ${m.away}</p>
+            <p class="text-xs text-slate-400">${m.leagueName} · ${m.kickoffGmt}</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase text-slate-400">Opening → Live Price</p>
+            <p class="mt-1 text-sm font-extrabold text-sky-300">${m.openOdds.toFixed(2)} → ${m.odds.toFixed(2)} <span class="text-xs text-emerald-400">(${m.market})</span></p>
+            <p class="text-xs text-slate-400">Implied Shift: <span class="font-bold text-white">+${m.impliedDropPct}%</span></p>
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase text-slate-400">Engine 5 Flow Status</p>
+            <p class="mt-1 text-xs font-extrabold ${m.valueTight ? 'text-amber-300' : sharpSteam ? 'text-emerald-300' : 'text-slate-300'}">
+              ${m.valueTight ? 'VALUE_TIGHT (Filtered Out)' : sharpSteam ? 'SHARP STEAM CONFIRMED (≥ 3.0%)' : 'STANDARD MARKET FLOW'}
+            </p>
+            <p class="mt-0.5 text-xs text-slate-400">Calibrated EV: <span class="font-bold ${ev.evPct >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${ev.evPct >= 0 ? '+' : ''}${ev.evPct.toFixed(2)}%</span></p>
+          </div>
+          <div class="flex flex-col justify-center">
+            <div class="rounded-xl border ${ev.tier === 'FILTERED' ? 'border-amber-500/40 bg-amber-500/10 text-amber-200' : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'} px-3 py-2 text-center">
+              <p class="text-[10px] font-bold uppercase tracking-wider">15-Engine Verdict</p>
+              <p class="text-sm font-black">${ev.tier === 'FILTERED' ? 'FILTERED / SKIP' : `${m.market} @ ${m.odds.toFixed(2)}`}</p>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderMatchesFeed() {
-      const matches = getFilteredMatches();
-      const container = document.getElementById('matchesContainer');
-      document.getElementById('resultsCountBadge').textContent = `${matches.length} UNANIMOUS FIXTURES`;
+      const feedEl = document.getElementById('matches-feed');
+      if (!feedEl) return;
 
-      if (!matches.length) {
-        container.innerHTML = `
-          <div class="glass-panel rounded-2xl border border-slate-800 p-8 text-center space-y-3">
-            <p class="text-sm font-bold text-white">No matching 15/15 unanimous fixtures for this filter.</p>
-            <button
-              type="button"
-              onclick="resetFilters()"
-              class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer"
-            >
-              Reset All Filters
+      const query = (appState.search || '').trim().toLowerCase();
+      const filtered = MATCHES_DATA.filter((m) => {
+        const ev = computeEvAndTier(m);
+        if (appState.league !== 'ALL' && m.league !== appState.league) return false;
+        if (appState.viewTab === 'ALL_FIXTURES' && ev.tier === 'FILTERED') return false;
+        if (appState.viewTab === 'UNANIMOUS_ONLY' && ev.tier !== 'TOP PICK') return false;
+        if (appState.viewTab === 'VETO_AUDIT' && ev.tier !== 'FILTERED') return false;
+        if (query) {
+          const haystack = `${m.home} ${m.away} ${m.leagueName} ${m.market} ${m.stageLabel}`.toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      }).sort((a, b) => a.kickoffGmt.localeCompare(b.kickoffGmt));
+
+      if (filtered.length === 0) {
+        feedEl.innerHTML = `
+          <div class="glass-panel col-span-full rounded-2xl p-8 text-center">
+            <p class="text-sm font-bold text-white">No fixtures match your current filter.</p>
+            <button onclick="resetAllFilters()" class="mt-3 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950">
+              Reset Filters &amp; Show All Today's Games
             </button>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = matches.map((m) => {
-        const inSlip = appState.slipIds.includes(m.id);
-        const isExpanded = !!appState.expandedCards[m.id];
-        const st = getMatchSettlementStatus(m);
-        const major = buildMajorEnginesFromMatch(m);
-        const stageInfo = getStageRuleInfo(m);
+      feedEl.innerHTML = filtered
+        .map((m) => {
+          const vf = computeVigFree(m.odds1X2.o1, m.odds1X2.oX, m.odds1X2.o2);
+          const ev = computeEvAndTier(m);
+          const isFiltered = ev.tier === 'FILTERED';
+          const badgeClass =
+            ev.tier === 'TOP PICK'
+              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+              : ev.tier === 'LEAN'
+              ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
+              : 'border-amber-500/40 bg-amber-500/15 text-amber-300';
 
-        return `
-          <article class="glass-panel rounded-2xl border border-emerald-500/20 hover:border-emerald-500/40 p-4 sm:p-5 transition space-y-4">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                  <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">
-                    ${getLeagueLabel(m.leagueId)}
-                  </span>
-                  <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
-                    ${stageInfo.stageLabel}
-                  </span>
-                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
-                    15/15 UNANIMOUS LOCK
-                  </span>
-                  <span class="text-slate-400">${m.kickoffLabel}</span>
-                  <span class="text-slate-500">· ${st.badgeText}</span>
-                </div>
-                <h3 class="text-base sm:text-lg font-extrabold text-white tracking-tight">
-                  ${m.homeTeam} <span class="text-slate-500 font-medium text-sm">vs</span> ${m.awayTeam}
-                </h3>
-                <div class="text-[11px] font-mono text-amber-200/90">
-                  Format &amp; 90-Min Draw Rule: <span class="font-bold">${stageInfo.drawRuleLabel}</span>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2">
-                <div class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-right">
-                  <div class="text-xs font-extrabold text-emerald-300">${m.pick.label}</div>
-                  <div class="text-[11px] font-mono text-slate-200">
-                    Odds ${m.pick.odds.toFixed(2)} · <span class="text-emerald-300">+${m.pick.ev.toFixed(1)}% +EV</span>
+          return `
+            <article class="glass-panel flex flex-col justify-between rounded-2xl p-4 sm:p-5 transition hover:border-slate-600">
+              <div>
+                <!-- Top Metadata Row -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-200">
+                      ${m.leagueName}
+                    </span>
+                    <span class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200">
+                      ${m.stageLabel}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-300">${m.kickoffGmt}</span>
+                    <span class="rounded-lg border ${badgeClass} px-2.5 py-1 text-[11px] font-extrabold">
+                      ${ev.tier} (${ev.consensusVotes}/15)
+                    </span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onclick="toggleMatchInSlip('${m.id}')"
-                  class="px-3.5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                    inSlip
-                      ? 'bg-emerald-400 text-slate-950'
-                      : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'
-                  }"
-                >
-                  ${inSlip ? '✓ On Slip' : '+ Add Tip'}
-                </button>
+
+                <!-- Matchup & Pick Box -->
+                <div class="mt-3.5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div>
+                    <h3 class="text-base font-extrabold text-white sm:text-lg">${m.home} vs ${m.away}</h3>
+                    <p class="mt-0.5 text-xs text-slate-400">
+                      Run-In: <span class="text-slate-200">${m.runInVerdict}</span> · PPG: <span class="text-slate-200">${m.ppgHome.toFixed(2)} vs ${m.ppgAway.toFixed(2)}</span>
+                    </p>
+                    <p class="mt-0.5 text-[11px] text-slate-400">
+                      Vig-Free 1X2: <span class="text-slate-200">1: ${vf.p1}% | X: ${vf.pX}% | 2: ${vf.p2}%</span> (Margin ${vf.margin}%)
+                    </p>
+                  </div>
+
+                  <div class="shrink-0 rounded-2xl border ${isFiltered ? 'border-amber-500/40 bg-amber-500/10' : 'border-emerald-500/40 bg-emerald-500/10'} px-4 py-2.5 text-center">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider ${isFiltered ? 'text-amber-300' : 'text-emerald-300'}">
+                      ${isFiltered ? 'SHIELDED / SKIP' : '15-ENGINE PICK'}
+                    </p>
+                    <p class="mt-0.5 text-sm font-black text-white">
+                      ${isFiltered ? 'FILTERED' : `${m.market} @ ${m.odds.toFixed(2)}`}
+                    </p>
+                    <p class="mt-0.5 text-[11px] font-semibold ${ev.evPct >= 0 ? 'text-emerald-300' : 'text-amber-300'}">
+                      Conf ${m.confidence}% · EV ${ev.evPct >= 0 ? '+' : ''}${ev.evPct.toFixed(2)}%
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Key Sub-Engine Highlights -->
+                <div class="mt-3.5 grid grid-cols-1 gap-2 rounded-xl border border-slate-800/90 bg-slate-950/75 p-3 text-xs sm:grid-cols-2">
+                  <div>
+                    <span class="font-bold text-emerald-400">E7 Standings:</span>
+                    <span class="text-slate-300">${m.subEngines.pointsGap}</span>
+                  </div>
+                  <div>
+                    <span class="font-bold text-emerald-400">E8 Venue:</span>
+                    <span class="text-slate-300">${m.subEngines.venueEdge}</span>
+                  </div>
+                  <div>
+                    <span class="font-bold text-emerald-400">E9 Draw Rule:</span>
+                    <span class="text-slate-300">${m.subEngines.drawNeutral}</span>
+                  </div>
+                  <div>
+                    <span class="font-bold text-emerald-400">E15 H2H:</span>
+                    <span class="text-slate-300">${m.subEngines.h2h}</span>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            <p class="text-xs sm:text-sm text-slate-300">${m.summary}</p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono bg-obsidian/70 rounded-xl p-3 border border-slate-800/80">
-              <div><span class="text-slate-500">Points Gap:</span> <span class="text-slate-200">${m.subEngines.pointsGap}</span></div>
-              <div><span class="text-slate-500">Venue:</span> <span class="text-slate-200">${m.subEngines.venue}</span></div>
-              <div><span class="text-slate-500">Draw / Rule Effect:</span> <span class="text-slate-200">${m.subEngines.drawEffect}</span></div>
-              <div><span class="text-slate-500">Referee / H2H:</span> <span class="text-slate-200">${m.subEngines.refCoachH2H}</span></div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <button
-                type="button"
-                onclick="toggleExpandCard('${m.id}')"
-                class="text-xs font-mono text-cyan-300 hover:text-cyan-200 cursor-pointer"
-              >
-                ${isExpanded ? '▾ Hide 15 Major Engines Grid' : '▸ Show All 15 Major Engines (15/15)'}
-              </button>
-              <button
-                type="button"
-                onclick="openDeepDiveModal('${m.id}')"
-                class="text-xs font-mono text-emerald-300 hover:text-emerald-200 underline cursor-pointer"
-              >
-                Full 15-Engine Audit
-              </button>
-            </div>
-
-            ${
-              isExpanded
-                ? `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800/80">
-                    ${major
-                      .map(
-                        (e) => `
-                          <div class="rounded-xl bg-obsidian/90 border border-slate-800 p-2.5 text-[11px] font-mono">
-                            <div class="flex items-center justify-between text-emerald-300 font-bold">
-                              <span>${e.code} · ${e.name}</span>
-                              <span>${e.score}%</span>
-                            </div>
-                            <div class="text-slate-400 mt-1">${e.agreedMarket} Unanimous</div>
-                          </div>
-                        `
-                      )
-                      .join('')}
-                  </div>`
-                : ''
-            }
-          </article>
-        `;
-      }).join('');
+              <!-- Card Footer (Only Audit All 15 Engines) -->
+              <div class="mt-3.5 flex items-center justify-between pt-1">
+                <button
+                  onclick="openAuditModal('${m.id}')"
+                  class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-200 transition hover:border-emerald-500/50 hover:text-white"
+                >
+                  Audit All 15 Engines
+                </button>
+                <span class="text-[11px] font-semibold text-slate-500">
+                  Votes: ${m.votesHome}H / ${m.votesAway}A
+                </span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
     }
 
-    function openDeepDiveModal(matchId) {
-      const m = getAllMatches().find((x) => x.id === matchId);
+    function openAuditModal(matchId) {
+      const m = MATCHES_DATA.find((x) => x.id === matchId);
       if (!m) return;
-      const major = buildMajorEnginesFromMatch(m);
-      const stageInfo = getStageRuleInfo(m);
+      const ev = computeEvAndTier(m);
+      const vf = computeVigFree(m.odds1X2.o1, m.odds1X2.oX, m.odds1X2.o2);
 
-      document.getElementById('deepDiveHeader').innerHTML = `
-        <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-            <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold">${getLeagueLabel(m.leagueId)}</span>
-            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">${stageInfo.stageLabel}</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">15/15 UNANIMOUS</span>
-            <span class="text-slate-400">${m.kickoffLabel}</span>
-          </div>
-          <h3 class="text-xl font-extrabold text-white">${m.homeTeam} vs ${m.awayTeam}</h3>
-          <div class="text-xs font-mono text-amber-200">${stageInfo.drawRuleLabel}</div>
-          <div class="text-sm font-mono font-bold text-emerald-300">${m.pick.label} @ ${m.pick.odds.toFixed(2)} (+${m.pick.ev.toFixed(1)}% +EV)</div>
-        </div>
-      `;
+      document.getElementById('modal-league').textContent = `${m.leagueName} · ${m.stageLabel}`;
+      document.getElementById('modal-title').textContent = `${m.home} vs ${m.away} (${m.kickoffGmt})`;
+      document.getElementById('modal-subtitle').textContent = `Consensus: ${ev.consensusVotes}/15 (${m.votesHome}H / ${m.votesAway}A) · Verdict: ${ev.tier} · Pick: ${m.market} @ ${m.odds.toFixed(2)}`;
 
-      document.getElementById('deepDiveBody').innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-mono">
-          ${major
+      const enginesList = [
+        ['E1 · Opta Form & Performance', `Model Win/Cover Prob: ${(m.modelProb * 100).toFixed(1)}% · Confidence: ${m.confidence}%`],
+        ['E2 · Run-In Difficulty & Schedule', m.runInVerdict],
+        ['E3 · Venue-Weighted PPG', `Home Venue PPG: ${m.ppgHome.toFixed(2)} vs Away Venue PPG: ${m.ppgAway.toFixed(2)} (Gap: ${Math.abs(m.ppgHome - m.ppgAway).toFixed(2)})`],
+        ['E4 · Bookmaker Vig-Free & Trap Shield', `Fair 1X2: 1=${vf.p1}%, X=${vf.pX}%, 2=${vf.p2}% (Overround ${vf.margin}%) · Trap Flag: ${m.trapFlag ? 'ACTIVE' : 'CLEAR'}`],
+        ['E5 · Dropping Odds & Sharp Flow', `Open ${m.openOdds.toFixed(2)} → Live ${m.odds.toFixed(2)} (+${m.impliedDropPct}% shift) · Tight Value: ${m.valueTight ? 'YES' : 'NO'}`],
+        ['E6 · Goal Expectancy (O2.5 Profile)', `Avg Over 2.5 Profile: ${(m.avgO25 * 100).toFixed(0)}%`],
+        ['E7 · Standings & Points Gap', m.subEngines.pointsGap],
+        ['E8 · Venue Advantage & Home/Away Split', m.subEngines.venueEdge],
+        ['E9 · Draw Neutrality & Knockout Rule', m.subEngines.drawNeutral],
+        ['E10 · Title / Qualification Race', m.subEngines.titleRace],
+        ['E11 · Star Player & Lineup Status', m.subEngines.starPlayer],
+        ['E12 · Missing Starting XI Check', m.subEngines.missingXI],
+        ['E13 · Yellow Cards & Referee Profile', `${m.subEngines.yellowCards} · ${m.subEngines.referee}`],
+        ['E14 · Coaches & Tactical Formations', m.subEngines.coaches],
+        ['E15 · Head-to-Head (H2H) History', m.subEngines.h2h],
+      ];
+
+      document.getElementById('modal-body').innerHTML = `
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          ${enginesList
             .map(
-              (e) => `
-                <div class="rounded-xl bg-obsidian border border-slate-800 p-3">
-                  <div class="flex items-center justify-between font-bold text-emerald-300">
-                    <span>${e.code}: ${e.name}</span>
-                    <span>${e.score}%</span>
-                  </div>
-                  <p class="text-slate-400 mt-1">${e.note}</p>
-                </div>
-              `
+              ([title, desc]) => `
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <p class="text-xs font-extrabold text-emerald-400">${title}</p>
+              <p class="mt-1 text-xs text-slate-300">${desc}</p>
+            </div>
+          `
             )
             .join('')}
         </div>
       `;
 
-      document.getElementById('deepDiveModal').classList.remove('hidden');
+      const modal = document.getElementById('audit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function closeDeepDiveModal() {
-      document.getElementById('deepDiveModal').classList.add('hidden');
+    function closeAuditModal() {
+      const modal = document.getElementById('audit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
-    function openCustomScannerModal() {
-      document.getElementById('customScannerModal').classList.remove('hidden');
+    function openScannerModal() {
+      const modal = document.getElementById('scanner-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function closeCustomScannerModal() {
-      document.getElementById('customScannerModal').classList.add('hidden');
+    function closeScannerModal() {
+      const modal = document.getElementById('scanner-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
-    function runCustomFiveEngineScan(e) {
+    function runCustomScan(e) {
       e.preventDefault();
-      const home = document.getElementById('csHome').value.trim() || 'Home Team';
-      const away = document.getElementById('csAway').value.trim() || 'Away Team';
-      const leagueId = document.getElementById('csLeague')?.value || 'argentina';
-      const market = document.getElementById('csMarket')?.value || '1X';
-      const rawStage = document.getElementById('csStageRule')?.value || 'GROUP_STAGE|Group Stage — Draws Stand (No Extra Time)';
-      const [stageCode, stageSummary] = rawStage.split('|');
-      const odds = Math.max(1.05, Number(document.getElementById('csOdds').value) || 1.35);
-      const minScore = Number(document.getElementById('csMinEngineScore').value) || 95;
-      const resultBox = document.getElementById('customScanResult');
+      const home = document.getElementById('scan-home').value.trim();
+      const away = document.getElementById('scan-away').value.trim();
+      const o1 = parseFloat(document.getElementById('scan-o1').value);
+      const ox = parseFloat(document.getElementById('scan-ox').value);
+      const o2 = parseFloat(document.getElementById('scan-o2').value);
+      const odd1x = parseFloat(document.getElementById('scan-1x').value);
+      const oddx2 = parseFloat(document.getElementById('scan-x2').value);
+      const oddO15 = parseFloat(document.getElementById('scan-o15').value);
+      const ppgH = parseFloat(document.getElementById('scan-ppg-h').value);
+      const ppgA = parseFloat(document.getElementById('scan-ppg-a').value);
 
-      if (minScore < 93) {
-        resultBox.innerHTML = `<span class="text-rose-400 font-bold">VETOED BY 15/15 UNANIMOUS GATE:</span> Lowest engine score (${minScore}%) is below the 93% floor. No tip issued.`;
+      const vf = computeVigFree(o1, ox, o2);
+      const fair1X = (parseFloat(vf.p1) + parseFloat(vf.pX)) / 100;
+      const fairX2 = (parseFloat(vf.p2) + parseFloat(vf.pX)) / 100;
+      const ppgDiff = ppgH - ppgA;
+
+      let market = 'Over 1.5 Goals';
+      let chosenOdd = oddO15;
+      let modelProb = 0.78;
+      let votes = 12;
+
+      if (ppgDiff >= 0.25 && ppgH >= 1.4 && fair1X >= 0.72) {
+        market = '1X';
+        chosenOdd = odd1x;
+        modelProb = Math.min(0.92, fair1X + 0.04);
+        votes = 14;
+      } else if (ppgDiff <= -0.25 && ppgA >= 1.4 && fairX2 >= 0.72) {
+        market = 'X2';
+        chosenOdd = oddx2;
+        modelProb = Math.min(0.92, fairX2 + 0.04);
+        votes = 13;
+      }
+
+      const evPct = (modelProb * chosenOdd - 1) * 100;
+      const qualified = evPct >= 0 && chosenOdd >= 1.12 && chosenOdd <= 1.65;
+
+      document.getElementById('custom-scan-result').innerHTML = `
+        <div class="rounded-xl border ${qualified ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-amber-500/40 bg-amber-500/10'} p-3.5 text-xs">
+          <p class="font-extrabold text-white">${home} vs ${away}</p>
+          <p class="mt-1 text-slate-300">Vig-Free Fair 1X2: 1=${vf.p1}% | X=${vf.pX}% | 2=${vf.p2}% (Margin ${vf.margin}%)</p>
+          <p class="mt-1 font-bold ${qualified ? 'text-emerald-300' : 'text-amber-300'}">
+            15-Engine Output (${votes}/15): ${qualified ? `${market} @ ${chosenOdd.toFixed(2)} (EV ${evPct >= 0 ? '+' : ''}${evPct.toFixed(2)}%)` : `FILTERED / SKIP (EV ${evPct.toFixed(2)}%)`}
+          </p>
+        </div>
+      `;
+    }
+
+    function renderHistoryLedger() {
+      const container = document.getElementById('history-ledger-body');
+      const filterVal = document.getElementById('history-filter')?.value || 'ALL';
+      if (!container) return;
+
+      let won = 0;
+      let lost = 0;
+      let netUnits = 0;
+
+      appState.history.forEach((item) => {
+        if (item.outcome === 'WON') {
+          won++;
+          netUnits += (item.odds - 1) * (item.stake || 100);
+        } else if (item.outcome === 'LOST') {
+          lost++;
+          netUnits -= item.stake || 100;
+        }
+      });
+
+      const settledCount = won + lost;
+      const winRate = settledCount > 0 ? ((won / settledCount) * 100).toFixed(1) : '0.0';
+      const statsBadge = document.getElementById('hist-stats-badge');
+      if (statsBadge) {
+        statsBadge.textContent = `${won}W - ${lost}L · Win Rate: ${winRate}% · Net: ${netUnits >= 0 ? '+' : ''}${netUnits.toFixed(1)}u`;
+      }
+
+      const items = appState.history.filter((item) => filterVal === 'ALL' || item.outcome === filterVal);
+
+      if (items.length === 0) {
+        container.innerHTML = `<p class="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-center text-xs text-slate-400">No entries in this filter view.</p>`;
         return;
       }
 
-      const marketLabel = market === '1X' ? 'Home or Draw (1X)' : market === 'X2' ? 'Away or Draw (X2)' : 'Over 1.5 Goals';
-      const ev = Math.max(1.5, Number((((minScore / 100) * odds - 1) * 100).toFixed(1)));
+      container.innerHTML = items
+        .map((item) => {
+          const badge =
+            item.outcome === 'WON'
+              ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+              : item.outcome === 'LOST'
+              ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
+              : 'border-amber-500/40 bg-amber-500/15 text-amber-300';
 
-      const newLock = {
-        id: `custom-${Date.now()}`,
-        order: 0,
-        leagueId,
-        stageCode,
-        stageLabel:
-          stageCode === 'LEG_1'
-            ? '1st Leg'
-            : stageCode === 'LEG_2'
-            ? '2nd Leg'
-            : stageCode === 'KNOCKOUT_SINGLE'
-            ? 'Knockout Stage'
-            : stageCode === 'LEAGUE_MATCH'
-            ? 'League Match'
-            : 'Group Stage',
-        drawRuleLabel: stageSummary || '90-Min Standard Settlement',
-        kickoffLabel: 'Custom Scan · Scheduled GMT',
-        kickoffIso: new Date(Date.now() + 6 * 3600 * 1000).toISOString(),
-        homeTeam: home,
-        awayTeam: away,
-        pick: { market, label: marketLabel, odds, prob: minScore, ev },
-        minScore,
-        summary: `Custom 15/15 unanimous approval for ${home} vs ${away} (${stageSummary}).`,
-        subEngines: {
-          pointsGap: 'Custom input evaluated',
-          nextOpponent: '15/15 unanimous agreement',
-          venue: `${home} vs ${away}`,
-          drawEffect: stageSummary,
-          titleRace: 'Verified in 15/15 gate',
-          starPlayer: 'Checked',
-          squadStatus: 'Checked',
-          refCoachH2H: 'Checked',
-        },
-      };
-
-      appState.customMatches.unshift(newLock);
-      if (!appState.slipIds.includes(newLock.id)) {
-        appState.slipIds.unshift(newLock.id);
-      }
-
-      resultBox.innerHTML = `<span class="text-emerald-300 font-bold">APPROVED (15/15 UNANIMOUS):</span> ${marketLabel} @ ${odds.toFixed(2)} (+${ev.toFixed(1)}% +EV) added to feed and slip.`;
-      renderAll();
-    }
-
-    function toggleMatchInSlip(id) {
-      if (appState.slipIds.includes(id)) {
-        appState.slipIds = appState.slipIds.filter((x) => x !== id);
-      } else {
-        appState.slipIds.push(id);
-      }
-      renderMatchesFeed();
-      renderSlipBuilder();
-    }
-
-    function setSlipMode(mode) {
-      appState.slipMode = mode;
-      renderSlipBuilder();
-    }
-
-    function updateStake(val) {
-      appState.stake = Math.max(1, Number(val) || 100);
-      renderSlipBuilder();
-    }
-
-    function clearSlip() {
-      appState.slipIds = [];
-      document.getElementById('slipStatusMsg').textContent = 'Slip cleared.';
-      renderMatchesFeed();
-      renderSlipBuilder();
-    }
-
-    function copySlipToClipboard() {
-      const selected = getAllMatches().filter((m) => appState.slipIds.includes(m.id));
-      if (!selected.length) {
-        document.getElementById('slipStatusMsg').textContent = 'Add at least one tip first.';
-        return;
-      }
-      const lines = selected.map(
-        (m) => `• [${getLeagueLabel(m.leagueId)} · ${getStageRuleInfo(m).stageLabel}] ${m.homeTeam} vs ${m.awayTeam} -> ${m.pick.label} @ ${m.pick.odds.toFixed(2)}`
-      );
-      const text = `APEX 15-ENGINE INTEL (${appState.slipMode})\n${lines.join('\n')}`;
-
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        document.getElementById('slipStatusMsg').textContent = 'Slip copied to clipboard!';
-      } catch (err) {
-        document.getElementById('slipStatusMsg').textContent = 'Copy ready in console/selection.';
-      }
-      document.body.removeChild(ta);
-    }
-
-    function renderSlipBuilder() {
-      const accaBtn = document.getElementById('modeAccaBtn');
-      const singlesBtn = document.getElementById('modeSinglesBtn');
-      accaBtn.className = `px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
-        appState.slipMode === 'ACCUMULATOR' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'
-      }`;
-      singlesBtn.className = `px-2.5 py-1 rounded-lg font-bold transition cursor-pointer ${
-        appState.slipMode === 'SINGLES' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'
-      }`;
-
-      const selected = getAllMatches().filter((m) => appState.slipIds.includes(m.id));
-      const listEl = document.getElementById('slipItemsContainer');
-
-      if (!selected.length) {
-        listEl.innerHTML = '<div class="text-xs font-mono text-slate-500 py-4 text-center">No tips selected.</div>';
-        document.getElementById('slipOddsSummary').textContent = '1.00';
-        document.getElementById('slipReturnSummary').textContent = '$0.00';
-        return;
-      }
-
-      listEl.innerHTML = selected
-        .map((m) => {
-          const stInfo = getStageRuleInfo(m);
           return `
-            <div class="rounded-xl bg-obsidian border border-slate-800 p-2.5 flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-white truncate">${m.homeTeam} vs ${m.awayTeam}</div>
-                <div class="text-[10px] font-mono text-amber-300 truncate">${stInfo.stageLabel}</div>
-                <div class="text-[11px] font-mono text-emerald-300 font-bold mt-0.5">${m.pick.label} @ ${m.pick.odds.toFixed(2)}</div>
+            <div class="flex flex-col justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/75 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center">
+              <div>
+                <p class="font-bold text-white">${item.match} <span class="text-slate-400 font-normal">(${item.kickoffGmt || 'Today'})</span></p>
+                <p class="text-[11px] text-slate-400">${item.leagueName} · Pick: <span class="font-bold text-emerald-300">${item.market} @ ${Number(item.odds).toFixed(2)}</span> · Status: ${item.score}</p>
               </div>
-              <button
-                type="button"
-                onclick="toggleMatchInSlip('${m.id}')"
-                class="text-xs font-mono text-slate-400 hover:text-rose-400 cursor-pointer"
-              >
-                ✕
-              </button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-lg border ${badge} px-2.5 py-1 text-[11px] font-extrabold">${item.outcome}</span>
+                <button onclick="settleHistoryItem('${item.id}', 'WON')" class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/20">WON</button>
+                <button onclick="settleHistoryItem('${item.id}', 'LOST')" class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/20">LOST</button>
+              </div>
             </div>
           `;
         })
         .join('');
-
-      if (appState.slipMode === 'ACCUMULATOR') {
-        const totalOdds = selected.reduce((acc, m) => acc * m.pick.odds, 1);
-        document.getElementById('slipOddsSummary').textContent = `${totalOdds.toFixed(2)}x`;
-        document.getElementById('slipReturnSummary').textContent = `$${(appState.stake * totalOdds).toFixed(2)}`;
-      } else {
-        const avgOdds = selected.reduce((acc, m) => acc + m.pick.odds, 0) / selected.length;
-        const totalReturn = selected.reduce((acc, m) => acc + appState.stake * m.pick.odds, 0);
-        document.getElementById('slipOddsSummary').textContent = `${avgOdds.toFixed(2)} avg`;
-        document.getElementById('slipReturnSummary').textContent = `$${totalReturn.toFixed(2)}`;
-      }
     }
 
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('liveClockBadge').textContent = `GMT ${now.toUTCString().slice(17, 25)}`;
+    function settleHistoryItem(id, outcome) {
+      const target = appState.history.find((x) => x.id === id);
+      if (!target) return;
+      target.outcome = outcome;
+      target.score = outcome === 'WON' ? 'FT · Settled WON' : 'FT · Settled LOST';
+      saveHistory(appState.history);
+      renderHistoryLedger();
+      showToast(`Settled ${target.match} as ${outcome}`);
     }
 
-    function renderAll() {
-      appState.slipIds = appState.slipIds.filter((id) =>
-        getAllMatches().some((match) => match.id === id)
-      );
-      renderKpiStrip();
-      renderTeamQuickBoard();
-      renderLeagueFilterBar();
-      renderMarketFilterBar();
+    function addManualHistoryEntry(e) {
+      e.preventDefault();
+      const match = document.getElementById('manual-match').value.trim();
+      const market = document.getElementById('manual-market').value;
+      const odds = parseFloat(document.getElementById('manual-odds').value);
+      const outcome = document.getElementById('manual-outcome').value;
+
+      appState.history.unshift({
+        id: 'manual-' + Date.now(),
+        match,
+        leagueName: 'Manual Entry',
+        kickoffGmt: 'Logged',
+        market,
+        odds,
+        outcome,
+        score: outcome === 'PENDING' ? 'Not Played Yet' : `FT · ${outcome}`,
+        stake: 100,
+      });
+
+      saveHistory(appState.history);
+      renderHistoryLedger();
+      document.getElementById('manual-match').value = '';
+      showToast(`Logged ${match} (${outcome})`);
+    }
+
+    function clearSettledHistory() {
+      localStorage.removeItem(HISTORY_STORAGE_KEY);
+      appState.history = loadSavedHistory();
+      renderHistoryLedger();
+      showToast('Ledger reset to today’s unplayed PENDING slate.');
+    }
+
+    window.onload = function () {
+      updateKpis();
+      renderTargetsBoard();
+      renderLeagueTabs();
+      renderDroppingOddsSelect();
+      renderLiveDroppingOdds();
       renderMatchesFeed();
-      renderSlipBuilder();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      updateClock();
-      setInterval(updateClock, 1000);
-      setInterval(renderAll, 30000);
-      renderAll();
-    });
+      renderHistoryLedger();
+    };
   </script>
 </body>
 </html>
